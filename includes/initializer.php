@@ -102,7 +102,7 @@
       add_action('init', [&$this, 'handle_downloading']);
 
       // Additional actions
-      if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+      if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'GET') {
         add_action('wp_loaded', [&$this, 'handle_after_actions'], 1000);
       }
       // Handle CRONs
@@ -894,9 +894,38 @@
         'nonce' => wp_create_nonce('backup-migration-ajax'),
         'stgLoading' => __('Loading, please wait...', 'backup-backup'),
         'stgStagingDefaultName' => __('staging', 'backup-backup'),
-        'urlCopies' => __('URL copied successfully', 'backup-backup')
+        'urlCopies' => __('URL copied successfully', 'backup-backup'),
+        'maxUploadSize' => $this->getMaxUploadSize()
       ], true);
 
+    }
+    
+    public function phpSizeToB($phpSize) {
+        
+      $sSuffix = strtoupper(substr($phpSize, -1));
+      
+      if (!in_array($sSuffix, array('P','T','G','M','K'))) {
+        return (int) $phpSize;
+      }
+      
+      $iValue = substr($phpSize, 0, -1);
+      switch ($sSuffix) {
+        case 'P': $iValue *= 1024;
+        case 'T': $iValue *= 1024;
+        case 'G': $iValue *= 1024;
+        case 'M': $iValue *= 1024;
+        case 'K': $iValue *= 1024;
+          break;
+      }
+      
+      return (int) $iValue;
+      
+    }
+    
+    public function getMaxUploadSize() {
+      $ten = (10 * 1024 * 1024);
+      $max = min($this->phpSizeToB(ini_get('post_max_size')), $this->phpSizeToB(ini_get('upload_max_filesize')), $ten);
+      return ($max / 1024 / 1024);
     }
 
     public function enqueue_styles() {

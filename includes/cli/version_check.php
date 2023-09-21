@@ -3,7 +3,7 @@
 /*
   Check for PHP CLI results
 */
-if (@php_sapi_name() === 'cli' || @defined('STDIN')) {
+if (defined('STDIN') || (defined('PHP_SAPI') && PHP_SAPI == 'cli') || php_sapi_name() === 'cli') {
 
   // PHP CLI Version
   echo @phpversion() . "\n";

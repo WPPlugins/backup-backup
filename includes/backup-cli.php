@@ -4,7 +4,7 @@
   namespace BMI\Plugin\Heart;
 
   // Allow this script to run only via CLI
-  $cli = (php_sapi_name() === 'cli' || defined('STDIN')) ? true : false;
+  $cli = (defined('STDIN') || (defined('PHP_SAPI') && PHP_SAPI == 'cli') || php_sapi_name() === 'cli') ? true : false;
   if (!$cli) {
     echo '010011010101';
     exit;

@@ -74,12 +74,13 @@ class Zip {
   }
 
   public function zip_failed($error) {
+    error_log(print_r($error, true));
     Logger::error(__("There was an error during backup (packing)...", 'backup-backup'));
     Logger::error($error);
 
     if ($this->zip_progress != null) {
       $this->zip_progress->log(__("Issues during backup (packing)...", 'backup-backup'), 'ERROR');
-      $this->zip_progress->log($error, 'ERROR');
+      $this->zip_progress->log(print_r($error, true), 'ERROR');
     }
   }
 
@@ -468,7 +469,7 @@ class Zip {
             }
           }
 
-          $dbback = $lib->add($files, PCLZIP_OPT_REMOVE_PATH, $database_file_dir);
+          $dbback = $lib->add($files, PCLZIP_OPT_REMOVE_PATH, $database_file_dir, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $safe_limit);
 
           if ($dbback == 0) {
             $this->zip_failed($lib->errorInfo(true));
@@ -567,16 +568,12 @@ class Zip {
         $this->zip_progress->log(__("Archiving of ", 'backup-backup') . $max . __(" files took: ", 'backup-backup') . number_format(microtime(true) - $this->start_zip, 2) . 's');
 
         $this->zip_progress->log(__("Finalizing backup", 'backup-backup'), 'STEP');
-        $this->zip_progress->log(__("Adding manifest...", 'backup-backup'), 'INFO');
-        $this->zip_progress->log(__("Closing files and archives", 'backup-backup'), 'STEP');
-        $this->zip_progress->log('#001', 'END-CODE');
-
-        $this->zip_progress->end();
+        $this->zip_progress->log(__("Generating manifest file and saving current live-log...", 'backup-backup'), 'INFO');
 
         file_put_contents($database_file_dir . 'bmi_backup_manifest.json', $this->zip_progress->createManifest($dbBackupEngine));
         file_put_contents($database_file_dir . 'bmi_logs_this_backup.log', file_get_contents(BMI_BACKUPS . DIRECTORY_SEPARATOR . 'latest.log'));
-
-        $this->zip_progress->start(true);
+        
+        sleep(1);
 
         $files = [];
 
@@ -588,10 +585,11 @@ class Zip {
           return false;
 
         }
-
+        
+        $this->zip_progress->log(__("Adding manifest...", 'backup-backup'), 'INFO');
         try {
 
-          $maback = $lib->add($files, PCLZIP_OPT_REMOVE_PATH, $database_file_dir);
+          $maback = $lib->add($files, PCLZIP_OPT_REMOVE_PATH, $database_file_dir, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $safe_limit);
 
           if ($maback == 0) {
             $this->zip_failed($lib->errorInfo(true));
@@ -616,9 +614,13 @@ class Zip {
         }
 
         $this->zip_progress->progress($max . '/' . $max);
+        
+        $this->zip_progress->log(__("Manifest file and logs added to the backup. Temporary files removed.", 'backup-backup'), 'SUCCESS');
 
       }
     }
+    
+    $this->zip_progress->log(__("Closing files and archives", 'backup-backup'), 'STEP');
 
     // Remove Better DB SQL Files
     if ($this->db_exporter_files && sizeof($this->db_exporter_files) > 0) {
@@ -630,16 +632,19 @@ class Zip {
 
     if ($database_file && file_exists($database_file)) @unlink($database_file);
     if (!file_exists($this->new_file_path)) {
-      throw new \Exception('PHP-ZIP: After doing the zipping file can not be found');
+      $this->zip_failed('PHP-ZIP: After doing the zipping file can not be found');
     }
     if (filesize($this->new_file_path) === 0) {
-      throw new \Exception('PHP-ZIP: After doing the zipping file size is still 0 bytes');
+      $this->zip_failed('PHP-ZIP: After doing the zipping file size is still 0 bytes');
     }
 
     // empty the array
     $this->org_files = [];
-
+    
+    $this->zip_progress->log(__("Cleanup finished, backup complete.", 'backup-backup'), 'SUCCESS');
+    $this->zip_progress->log('#001', 'END-CODE');
     return true;
+    
   }
 
   public function zip_files($files, $to) {
@@ -688,7 +693,7 @@ class Zip {
     }
     // validations -- end //
     // TODO: NOTICE: Force disable PCLZIP
-    if (false && (class_exists("ZipArchive") || class_exists("\ZipArchive"))) {
+    if (class_exists("ZipArchive") || class_exists("\ZipArchive")) {
 
       $zip = new \ZipArchive;
       $res = $zip->open($zip_path);

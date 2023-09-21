@@ -20,6 +20,15 @@
      */
     if (!class_exists('Inisev\Subs\BMI_Banners_GDrive')) {
       class BMI_Banners_GDrive {
+        
+        /**
+         * Variable declarations
+         */
+        public $name = null;
+        public $nonce = null;
+        public $plugin_menu_url = null;
+        public $assets_js = null;
+        public $assets_css = null;
 
         /**
          * Initializes the module

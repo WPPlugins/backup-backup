@@ -2218,6 +2218,7 @@
       $ignored_folders = $ignored_folders_default;
       $ignored_paths_default = [BMI_CONFIG_DIR, BMI_BACKUPS, BMI_ROOT_DIR];
       $ignored_paths_default[] = "***ABSPATH***/wp-content/ai1wm-backups";
+      $ignored_paths_default[] = "***ABSPATH***/wp-content/mwp-download";
       $ignored_paths_default[] = "***ABSPATH***/wp-content/uploads/wp-clone";
       $ignored_paths_default[] = "***ABSPATH***/wp-content/updraft";
       $ignored_paths_default[] = "***ABSPATH***/wp-content/backups-dup-pro";
@@ -3149,7 +3150,11 @@
 
       $backups = array_values($backups);
 
-      return $backups[0]['name'];
+      if (sizeof($backups) > 0) {
+        return $backups[0]['name'];
+      } else {
+        return '---';
+      }
 
     }
 

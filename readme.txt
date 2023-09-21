@@ -1,9 +1,9 @@
-=== BackupBliss - Backup Migration Staging ===
+=== Backup Migration ===
 Contributors: Migrate
-Tags: Backup, Migration, Staging, Migrate, Backups, Restore, All In One, Duplicate, Clone, Import, Export
+Tags: Backup, Migration, Migrate, Backups, Restore, All In One, Duplicate, Clone, Import, Export, Transfer
 Requires at least: 4.6
 Tested up to: 6.3.1
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv3
 Requires PHP: 5.6
 
@@ -145,6 +145,7 @@ Vietnamese: [Tạo sao lưu, khôi phục các bản sao lưu và di chuyển c�
 5. Manage & Restore backups
 6. Restoring in progress
 7. Restore finished
+8. Staging Sites
 
 == Installation ==
 
@@ -163,6 +164,20 @@ Vietnamese: [Tạo sao lưu, khôi phục các bản sao lưu và di chuyển c�
 5. The plugin should be shown below the settings menu.
 
 == Changelog ==
+
+= 1.3.1 =
+- Improved detection of PHP CLI 
+- Improved PHP CLI in code determination
+- Added mwp-download directory to permanently excluded paths
+- Updated Welcome header of the plugin
+- Decreased possibility of warnings during extraction process
+- Improved stability of PHP CLI process
+- Adjusted root directory finder, added new condition
+- Updated banner module
+– Updated review module
+- Decreased warnings and noticed in PHP 8.2
+- Restored old name of the plugin
+- Added staging feature screenshot :)
 
 = 1.3.0 =
 - [PRO] Fixed issues with invalid size error during backup process
@@ -584,26 +599,18 @@ Vietnamese: [Tạo sao lưu, khôi phục các bản sao lưu và di chuyển c�
 * Initial release
 
 == Upgrade Notice ==
-= 1.3.0 =
-What's new in 1.3.0?
-- [PRO] Fixed issues with invalid size error during backup process
-- [NEW FEATURE] Staging sites – Local
-- [NEW FEATURE] Staging sites – TasteWP
-- Added nonce verification for every possible request within our plugin
-- Permanently excluded cache directory from backups
-- Permanently excluded staging site database tables from backups
-- Permanently excluded staging site files from backups
-- Fixed file size calculation rescan
-- Fixed WordPress Installation size calculation
-- Configuration overwrite for direct download of backups (hotfix for current users)
-- Fixed "jumping to top" screen when clicking on staging site deletion / backup deletion
-- Fixed issues with automatic deletion of scheduled backups
-- Fixed issues with lock icon for automatic backups (now it's possible to lock/unlock)
-- Fixed PHP CLI issues when it failed and our plugin wanted to keep the process running
-- Prevented PHP CLI run when altenate method is already running
-- Improved live-log display and decreased possibility of logs getting frozen
-- Added new type of logger for our support agents (verbose - non translatable)
-- Added [CLI] prefix for modules/processes that runs directly on server within logs
-- Improved step display during progress window, now it will be aligned with live-log
-- Disabled ZipArchive module for file extraction during resotration/migration
-- Fixed CLI warnings caused by ob streams
+
+= 1.3.1 =
+What's new in 1.3.1?
+- Improved detection of PHP CLI 
+- Improved PHP CLI in code determination
+- Added mwp-download directory to permanently excluded paths
+- Updated Welcome header of the plugin
+- Decreased possibility of warnings during extraction process
+- Improved stability of PHP CLI process
+- Adjusted root directory finder, added new condition
+- Updated banner module
+– Updated review module
+- Decreased warnings and noticed in PHP 8.2
+- Restored old name of the plugin
+- Added staging feature screenshot :)

@@ -21,7 +21,7 @@
 
     do {
 
-      if (file_exists($dir . '/wp-config.php')) return $dir;
+      if (file_exists($dir . '/wp-load.php') && file_exists($dir . '/wp-config.php')) return $dir;
       if ($previous == $dir) break;
       $previous = $dir;
 

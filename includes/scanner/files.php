@@ -320,9 +320,7 @@
         if ($fileInfo->isLink()) continue;
         if (!$fileInfo->isDir()) {
 
-          if (!$fileInfo->isLink()) {
-            $files[] = $fileInfo->getFilename() . ',' . $fileInfo->getSize();
-          }
+          $files[] = $fileInfo->getFilename() . ',' . $fileInfo->getSize();
 
         } else {
 

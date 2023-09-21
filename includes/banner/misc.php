@@ -33,7 +33,18 @@
         private $cdp_slug = 'copy-delete-posts/copy-delete-posts.php';
         private $mpu_slug = 'pop-up-pop-up/pop-up-pop-up.php';
         private $redi_slug = 'redirect-redirection/redirect-redirection.php';
-
+        
+        // Global variables
+        public $_root_file = null;
+        public $_root_dir = null;
+        public $page = null;
+        public $slug = null;
+        public $root = null;
+        public $slug_low = null;
+        public $hooked = null;
+        public $menu = null;
+        public $url = null;
+        
         /*
         * Compile some variables for "future us"
         * Such as slug of current plugin, root dir of plugin
@@ -183,7 +194,9 @@
         * Helper function remove _ -/ characters and make lowercase
         */
         private function makelower($str) {
-
+          
+          if (!is_string($str) || empty($str)) $str = '';
+          
           $str = str_replace('_', '', $str);
           $str = str_replace('-', '', $str);
           $str = str_replace('/', '', $str);

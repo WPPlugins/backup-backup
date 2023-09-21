@@ -63,13 +63,18 @@ class Checker {
       $system_paths = implode("\n", $system_paths);
 
       // Check if the output is not empty, if empty abort
-      if (empty($system_paths) || !$system_paths) return false;
+      // if (empty($system_paths) || !$system_paths) return false;
 
       // Make variable for executables that contains php keyword
-      $executables = ['php'];
+      $executables = ['php', '/usr/bin/php', '/usr/bin/php8.0', '/usr/bin/php7.4'];
 
       // Make variable for "for" loop
       $system_paths = explode("\n", $system_paths);
+      
+      if (in_array('/usr/bin', $system_paths)) $system_paths[] = '/usr/bin';
+      if (in_array('/bin', $system_paths)) $system_paths[] = '/bin';
+      if (in_array('/etc/alternatives', $system_paths)) $system_paths[] = '/etc/alternatives';
+      if (in_array('/usr/local/bin', $system_paths)) $system_paths[] = '/usr/local/bin';
 
       // Loop all paths and check for PHP executables
       for ($i = 0; $i < sizeof($system_paths); ++$i) {
@@ -151,7 +156,7 @@ class Checker {
         $inline_version = implode("\n", $inline_version);
 
         // Check if the version match required minimum
-        if (version_compare($inline_version, '5.6', '>=')) {
+        if (version_compare($inline_version, '7.0', '>=')) {
 
           // Path to CLI check file
           $path_to_cli = BMI_INCLUDES . '/cli/version_check.php';

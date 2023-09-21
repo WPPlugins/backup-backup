@@ -1242,8 +1242,10 @@
 
       // On this tragedy at least remove tmp files
       $this->migration->log(__('Something bad happened...', 'backup-backup'), 'ERROR');
-      $this->migration->log($e->getMessage(), 'ERROR');
-      $this->migration->log($e->getLine() . ' @ ' . $e->getFile(), 'ERROR');
+      if (method_exists($e, 'getMessage')) {
+        $this->migration->log($e->getMessage(), 'ERROR');
+        $this->migration->log($e->getLine() . ' @ ' . $e->getFile(), 'ERROR');
+      }
       $this->cleanup();
 
     }

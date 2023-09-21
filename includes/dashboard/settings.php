@@ -37,10 +37,8 @@
 
   <!-- Plugin Title -->
   <div class="heading f30 semibold">
-    <?php _e('Welcome to Backup & Migration!', 'backup-backup'); ?>
-    <span class="bmi-heading-small">
-      <?php echo str_replace('%s1%', '<a href="https://backupbliss.com" target="_blank">', str_replace('%s2%', '</a>', __('By %s1%BackupBliss%s2%', 'backup-backup'))); ?>
-    </span>
+    <?php _e('Welcome to', 'backup-backup'); ?>
+    <span><?php echo str_replace('%s1%', '<a href="https://backupbliss.com" class="secondary" target="_blank">', str_replace('%s2%', '</a>', __('%s1%BackupBliss%s2%', 'backup-backup'))); ?></span>
   </div>
 
   <!-- TABS -->
