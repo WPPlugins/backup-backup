@@ -350,7 +350,7 @@ class Zip {
       // Run the backup in background
       if ((!defined('BMI_USING_CLI_FUNCTIONALITY') || BMI_USING_CLI_FUNCTIONALITY === false) && ($legacy === false || BMI_CLI_ENABLED === true) && sizeof($this->org_files) > 10 && !defined('BMI_CLI_FAILED')) {
         file_put_contents($database_file_dir . 'bmi_backup_manifest.json', $this->zip_progress->createManifest($dbBackupEngine));
-        $url = plugins_url(null) . '/backup-backup/includes/backup-heart.php';
+        $url = plugins_url('') . '/backup-backup/includes/backup-heart.php';
         $identy = 'BMI-' . rand(10000000, 999999999);
         $remote_settings = [
           'identy' => $identy,
@@ -463,13 +463,19 @@ class Zip {
             $files[] = $database_file;
           }
 
+          $this->zip_progress->log('Database files in total found: ' . sizeof($this->db_exporter_files), 'VERBOSE');
           if ($this->db_exporter_files && sizeof($this->db_exporter_files) > 0) {
             for ($i = 0; $i < sizeof($this->db_exporter_files); ++$i) {
               $files[] = $this->db_exporter_files[$i];
             }
+          } else {
+            $this->zip_progress->log(__('No database files found to be added into backup, ignore this message if database was not meant to be included.', 'backup-backup'), 'WARN');
+            $this->zip_progress->log('No database files found to be added into backup, ignore this message if database was not meant to be included.', 'VERBOSE');
           }
 
-          $dbback = $lib->add($files, PCLZIP_OPT_REMOVE_PATH, $database_file_dir, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $safe_limit);
+          if (sizeof($files) > 0) {
+            $dbback = $lib->add($files, PCLZIP_OPT_REMOVE_PATH, $database_file_dir, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $safe_limit);
+          }
 
           if ($dbback == 0) {
             $this->zip_failed($lib->errorInfo(true));
@@ -485,8 +491,12 @@ class Zip {
 
           return false;
         }
-
-        $this->zip_progress->log(__('Database added to the backup successfully.', 'backup-backup'), 'SUCCESS');
+        
+        if (sizeof($files) > 0) {
+          $this->zip_progress->log(__('Database added to the backup successfully.', 'backup-backup'), 'SUCCESS');
+        } else {
+          $this->zip_progress->log(__('Database was not added to the backup.', 'backup-backup'), 'WARN');
+        }
       }
 
       $this->zip_progress->log(__('Performing site files backup...', 'backup-backup'), 'STEP');
@@ -642,7 +652,7 @@ class Zip {
     $this->org_files = [];
     
     $this->zip_progress->log(__("Cleanup finished, backup complete.", 'backup-backup'), 'SUCCESS');
-    $this->zip_progress->log('#001', 'END-CODE');
+    // $this->zip_progress->log('#001', 'END-CODE');
     return true;
     
   }

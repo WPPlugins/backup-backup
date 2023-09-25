@@ -21,6 +21,41 @@
    * Main class to handle heartbeat of the backup
    */
   class BMI_Backup_Heart {
+    
+    public $it;
+    public $dbit;
+    public $abs;
+    public $dir;
+    public $url;
+    public $curl;
+    public $config;
+    public $content;
+    public $backups;
+    public $dblast;
+    public $output;
+    
+    public $identy;
+    public $manifest;
+    public $backupname;
+    public $safelimit;
+    public $total_files;
+    public $rev;
+    public $backupstart;
+    public $filessofar;
+    public $identyfile;
+    public $browserSide;
+    
+    public $identyFolder;
+    public $fileList;
+    public $dbfile;
+    public $db_dir_v2;
+    public $db_v2_engine;
+    
+    public $headersSet;
+    public $final_made;
+    public $final_batch;
+    public $dbitJustFinished;
+    public $lock_cli;
 
     // Prepare the request details
     function __construct($curl = false, $config = false, $content = false, $backups = false, $abs = false, $dir = false, $url = false, $remote_settings = [], $it = 0, $dbit = 0, $dblast = 0) {

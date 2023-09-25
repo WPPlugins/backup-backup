@@ -61,6 +61,15 @@ class BMI_Database_Exporter {
   public $total_rows = 0;
   public $total_size = 0;
   public $files = [];
+  
+  public $wpdb;
+  public $logger;
+  public $storage;
+  public $percentage;
+  public $max_rows;
+  public $max_query_size;
+  public $table_prefix;
+  public $init_start;
 
   /**
    * __construct - Initialization and logger resolver

@@ -197,6 +197,8 @@
 
       $this->v3Importer = null;
       $this->usingDbEngineV4 = null;
+      
+      $this->backupStorage = str_replace('/', DIRECTORY_SEPARATOR, $this->backupStorage);
 
     }
 
@@ -1125,6 +1127,15 @@
       $abs = untrailingslashit(ABSPATH);
       $curr_prefix = $this->table_prefix;
       $new_prefix = $this->dbFoundPrefix;
+      
+      $this->migration->log('Detected table prefix: ' . $new_prefix, 'VERBOSE');
+      $this->migration->log('Forwarded table prefix: ' . $curr_prefix, 'VERBOSE');
+      $this->migration->log('Manifest table prefix: ' . $manifest->config->table_prefix, 'VERBOSE');
+      
+      if (strtolower($manifest->config->table_prefix) == strtolower($new_prefix)) {
+        $new_prefix = $manifest->config->table_prefix;
+      }
+      
       $this->migration->log(__('Restoring wp-config file...', 'backup-backup'), 'STEP');
       $wpconfigDir = $abs . DIRECTORY_SEPARATOR . 'wp-config.' . $this->tmptime . '.php';
       if (file_exists($wpconfigDir) && is_readable($wpconfigDir) && is_writable($wpconfigDir)) {

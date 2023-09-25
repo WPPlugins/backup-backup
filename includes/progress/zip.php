@@ -25,6 +25,7 @@
     public $bytes;
     public $total_queries;
     public $file;
+    public $progress;
     public $muted = false;
 
     public function __construct($backup_name, $files = 0, $bytes = 0, $cron = false, $reset = true) {

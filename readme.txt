@@ -3,7 +3,7 @@ Contributors: Migrate
 Tags: Backup, Migration, Migrate, Backups, Restore, All In One, Duplicate, Clone, Import, Export, Transfer
 Requires at least: 4.6
 Tested up to: 6.3.1
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv3
 Requires PHP: 5.6
 
@@ -164,6 +164,21 @@ Vietnamese: [Tạo sao lưu, khôi phục các bản sao lưu và di chuyển c�
 5. The plugin should be shown below the settings menu.
 
 == Changelog ==
+
+= 1.3.2 =
+- Fixed upload process on sites with upload size limit lower than 5 MBs
+- Speed up upload process on sites where it is allowed
+- Fixed restoration process on Windows with PHP 8 and above
+- Added more details to browser console log on process failure
+- Staging site name will be automatically incremented after staging site creation
+- Added current table prefix to debug log 
+- Updated carrousel banner – now it's fully compatible with PHP 8 and above
+- Added verbose logs for table prefix during restoration - useful for supporters
+- Refactored fixSlash function to work better on Windows
+- Fixed issue where making backup on staging site was impossible without reinstallation
+- Resolved all known deprecation errors in PHP 8.2 and PHP 8.1
+- Fixed issues with alternate backup method while security was present (apache2 only)
+- Fixed backup download on Microsoft related systems servers
 
 = 1.3.1 =
 - Improved detection of PHP CLI 
@@ -600,17 +615,18 @@ Vietnamese: [Tạo sao lưu, khôi phục các bản sao lưu và di chuyển c�
 
 == Upgrade Notice ==
 
-= 1.3.1 =
-What's new in 1.3.1?
-- Improved detection of PHP CLI 
-- Improved PHP CLI in code determination
-- Added mwp-download directory to permanently excluded paths
-- Updated Welcome header of the plugin
-- Decreased possibility of warnings during extraction process
-- Improved stability of PHP CLI process
-- Adjusted root directory finder, added new condition
-- Updated banner module
-– Updated review module
-- Decreased warnings and noticed in PHP 8.2
-- Restored old name of the plugin
-- Added staging feature screenshot :)
+= 1.3.2 =
+What's new in 1.3.2?
+- Fixed upload process on sites with upload size limit lower than 5 MBs
+- Speed up upload process on sites where it is allowed
+- Fixed restoration process on Windows with PHP 8 and above
+- Added more details to browser console log on process failure
+- Staging site name will be automatically incremented after staging site creation
+- Added current table prefix to debug log 
+- Updated carrousel banner – now it's fully compatible with PHP 8 and above
+- Added verbose logs for table prefix during restoration - useful for supporters
+- Refactored fixSlash function to work better on Windows
+- Fixed issue where making backup on staging site was impossible without reinstallation
+- Resolved all known deprecation errors in PHP 8.2 and PHP 8.1
+- Fixed issues with alternate backup method while security was present (apache2 only)
+- Fixed backup download on Microsoft related systems servers

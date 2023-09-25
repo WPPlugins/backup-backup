@@ -51,6 +51,20 @@ class System_Info {
    * @var false|float|int
    */
   protected $free_space_after_backup;
+  
+  protected $timezone;
+  protected $upload_dir_url;
+  protected $is_multisite;
+  protected $active_plugins;
+  protected $wp_active_themes_info;
+  protected $operating_system;
+  protected $disk_free_space;
+  protected $php_version_primary;
+  protected $php_version_secondary;
+  protected $php_version_minor;
+  protected $php_loaded_extensions;
+  protected $disable_functions;
+  protected $backtrack_limit;
 
   public function is_enabled($func) {
 
@@ -483,7 +497,6 @@ class System_Info {
       'php_disable_functions' => $this->get_php_disable_functions(),
       'php_xml_support' => extension_loaded('xml'),
       'php_backtrack_limit' => $this->get_backtrack_limit(),
-      'php_fast_cgi' => strpos(php_sapi_name(), 'fcgi') !== false, // for some it was coming fpm-fcgi and on some cgi-fcgi so changed to account for both.
       'php_zip_archive_class_exists' => class_exists('ZipArchive'),
       'php_mcrypt_exists' => extension_loaded('mcrypt'),
 

@@ -191,9 +191,14 @@
 
     }
 
-    private function getExcludedFilesAndDirectories() {
+    private function getExcludedFilesAndDirectories($abspath = false) {
 
-      $excludedDirectories = $this->getAllStagingSiteDirectories();
+      $excludedDirectories = [];
+      
+      if ($abspath) {
+        $excludedDirectories = $this->getAllStagingSiteDirectories();
+      }
+      
       $excludedDirectories[] = '.';
       $excludedDirectories[] = '..';
       $excludedDirectories[] = 'wp-config.php';
@@ -210,7 +215,7 @@
 
     private function getAbspathFiles($path) {
 
-      $excludedDirectories = $this->getExcludedFilesAndDirectories();
+      $excludedDirectories = $this->getExcludedFilesAndDirectories(true);
       $topFiles = array_diff(scandir($path), $excludedDirectories);
 
       return $topFiles;

@@ -34,6 +34,7 @@
     public $post;
     public $zip_progress;
     public $migration_progress;
+    public $lock_cli;
 
     public function __construct($initializedWithCLI = false) {
 
@@ -2889,13 +2890,16 @@
     }
 
     public function sendTroubleshootingDetails($send_type = 'manual', $triggeredBy = false, $blocking = true) {
-
+      
+      global $table_prefix;
+      
       require_once BMI_INCLUDES . DIRECTORY_SEPARATOR . 'check' . DIRECTORY_SEPARATOR . 'system_info.php';
       $bmiSiteData = new SI();
       $bmiSiteData = $bmiSiteData->to_array();
       $bmiSiteData['database_size'] = $this->getDatabaseSize();
       $bmiSiteData['database_size_mb'] = BMP::humanSize($bmiSiteData['database_size']);
       $bmiSiteData['xhria'] = get_option('z__bmi_xhria', 'none');
+      $bmiSiteData['current_table_prefix'] = $table_prefix;
 
       $wpconfigPath = ABSPATH . DIRECTORY_SEPARATOR . 'wp-config.php';
       if (file_exists($wpconfigPath)) {

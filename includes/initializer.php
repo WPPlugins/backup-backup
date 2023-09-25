@@ -1051,7 +1051,7 @@
                 if (file_exists(dirname(BMI_BACKUPS) . DIRECTORY_SEPARATOR . '.htaccess')) @unlink(dirname(BMI_BACKUPS) . DIRECTORY_SEPARATOR . '.htaccess');
                 $wpcontent = trailingslashit(WP_CONTENT_DIR);
                 $wpcs = strlen($wpcontent);
-                $url = content_url(substr($file, $wpcs));
+                $url = $this->fixSlashes(content_url(substr($file, $wpcs)), '/');
                 $path = wp_redirect($url);
                 exit;
               }
@@ -1428,17 +1428,28 @@
       } else return $bytes;
     }
 
-    public static function fixSlashes($str) {
-      $str = str_replace('\\\\', DIRECTORY_SEPARATOR, $str);
-      $str = str_replace('\\', DIRECTORY_SEPARATOR, $str);
-      $str = str_replace('\/', DIRECTORY_SEPARATOR, $str);
-      $str = str_replace('/', DIRECTORY_SEPARATOR, $str);
+    public static function fixSlashes($str, $slash = false) {
+      // Old version
+      // $str = str_replace('\\\\', DIRECTORY_SEPARATOR, $str);
+      // $str = str_replace('\\', DIRECTORY_SEPARATOR, $str);
+      // $str = str_replace('\/', DIRECTORY_SEPARATOR, $str);
+      // $str = str_replace('/', DIRECTORY_SEPARATOR, $str);
 
-      if ($str[strlen($str) - 1] == DIRECTORY_SEPARATOR) {
-        $str = substr($str, 0, -1);
-      }
+      // if ($str[strlen($str) - 1] == DIRECTORY_SEPARATOR) {
+      //   $str = substr($str, 0, -1);
+      // }
+      
+      // Since 1.3.2
+      $protocol = '';
+      if ($slash == false) $slash = DIRECTORY_SEPARATOR;
+      if (substr($str, 0, 7) == 'http://') $protocol = 'http://';
+      else if (substr($str, 0, 8) == 'https://') $protocol = 'https://';
+      
+      $str = substr($str, strlen($protocol));
+      $str = preg_replace('/[\\\\\/]+/', $slash, $str);
+      $str = untrailingslashit($str);
 
-      return $str;
+      return $protocol . $str;
     }
 
     public static function canShareLogsOrShouldAsk() {
