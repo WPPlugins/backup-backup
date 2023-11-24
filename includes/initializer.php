@@ -84,6 +84,17 @@
       }
 
       if (defined('BMI_RESTORE_SECRET') && defined('BMI_POST_CONTINUE_RESTORE') && BMI_POST_CONTINUE_RESTORE === true) {
+        
+        if (!isset($_POST['bmi_restore_secret'])) exit;
+        
+        // Check the secret
+        $bmi_secret_storage = BMI_TMP . DIRECTORY_SEPARATOR . '.restore_secret';
+        if (file_exists($bmi_secret_storage)) {
+          $bmi_saved_secret = file_get_contents($bmi_secret_storage);
+          if ($bmi_saved_secret === $_POST['bmi_restore_secret']) {
+            $bmi_continue_module = true;
+          } else exit;
+        } else exit;
 
         $_SERVER['HTTP_X_REQUESTED_WITH'] = 'xmlhttprequest';
         $_POST['f'] = 'continue_restore_process';
@@ -401,7 +412,7 @@
           }
           $this->handleErrorDuringBackup($msg, $file, $line, $progress);
 
-          $fullPath = BMI_ROOT_DIR . '/tmp' . '/';
+          $fullPath = BMI_TMP . DIRECTORY_SEPARATOR;
           array_map('unlink', glob($fullPath . '*.tmp'));
           array_map('unlink', glob($fullPath . '*.gz'));
         }
@@ -562,7 +573,7 @@
     }
 
     public function backup_inproper_time($should_time) {
-      $plan_file = BMI_INCLUDES . '/htaccess/.plan';
+      $plan_file = BMI_TMP . DIRECTORY_SEPARATOR . '.plan';
       if (!file_exists($plan_file) || intval($should_time) < 1234567890) return;
 
       Logger::log('Sending notification about backup being late');
@@ -585,8 +596,8 @@
       if (Dashboard\bmi_get_config('CRON:ENABLED') !== true) return;
 
       $now = time();
-      if (file_exists(BMI_INCLUDES . '/htaccess/.last')) {
-        $last = @file_get_contents(BMI_INCLUDES . '/htaccess/.last');
+      if (file_exists(BMI_TMP . DIRECTORY_SEPARATOR . '.last')) {
+        $last = @file_get_contents(BMI_TMP . DIRECTORY_SEPARATOR . '.last');
         $last_status = explode('.', $last)[0];
         $last_time = intval(explode('.', $last)[1]);
       } else {
@@ -594,9 +605,9 @@
         $last_status = 0;
       }
 
-      if (file_exists(BMI_INCLUDES . '/htaccess/.plan')) {
-        $plan = intval(@file_get_contents(BMI_INCLUDES . '/htaccess/.plan'));
-        if ($last_time < $plan && ((time() - $plan) > 3600)) {
+      if (file_exists(BMI_TMP . DIRECTORY_SEPARATOR . '.plan')) {
+        $plan = intval(@file_get_contents(BMI_TMP . DIRECTORY_SEPARATOR . '.plan'));
+        if ($last_time < $plan && ((time() - $plan) > 7200)) {
           if ($last_status !== '0') {
             $this->backup_inproper_time($plan);
             if (!wp_next_scheduled('bmi_do_backup_right_now')) {
@@ -687,7 +698,7 @@
       }
     }
 
-    public function handle_after_cron() {
+    public static function handle_after_cron() {
       require_once BMI_INCLUDES . DIRECTORY_SEPARATOR . 'scanner' . DIRECTORY_SEPARATOR . 'backups.php';
       $backups = new Backups();
       $list = $backups->getAvailableBackups();
@@ -711,13 +722,14 @@
       $cron_dates = array_slice($cron_dates, 0, -(intval(Dashboard\bmi_get_config('CRON:KEEP'))));
       foreach ($cron_dates as $key => $value) {
         $name = $cron_list[$cron_dates[$key]];
+        $name = explode('#%&', $name)[1];
         Logger::log(__("Removing backup due to keep rules: ", 'backup-backup') . $name);
         @unlink(BMI_BACKUPS . DIRECTORY_SEPARATOR . $name);
       }
     }
 
     public function set_last_cron($status, $time) {
-      $file = BMI_INCLUDES . '/htaccess/.last';
+      $file = BMI_TMP . DIRECTORY_SEPARATOR . '.last';
       file_put_contents($file, $status . '.' . $time);
     }
 
@@ -774,8 +786,8 @@
 
     public function handle_cron_backup() {
 
-      $plan_file = BMI_INCLUDES . '/htaccess/.plan';
-      $last_file = BMI_INCLUDES . '/htaccess/.last';
+      $plan_file = BMI_TMP . DIRECTORY_SEPARATOR . '.plan';
+      $last_file = BMI_TMP . DIRECTORY_SEPARATOR . '.last';
 
       // Abort if disabled
       if (Dashboard\bmi_get_config('CRON:ENABLED') !== true) {
@@ -791,7 +803,7 @@
       if (!file_exists($plan_file)) return;
 
       // Planned time
-      $plan = intval(@file_get_contents(BMI_INCLUDES . '/htaccess/.plan'));
+      $plan = intval(@file_get_contents(BMI_TMP . DIRECTORY_SEPARATOR . '.plan'));
 
       // Check difference
       if ((time() - $plan) > 3600) {
@@ -842,10 +854,13 @@
           $handler = new BMI_Ajax();
           $handler->resetLatestLogs();
           $backup = $handler->prepareAndMakeBackup(true);
-
+          
           if ($backup['status'] == 'success') {
-            Logger::log(__("Automatic backup successed: ", 'backup-backup') . $backup['filename']);
-            $this->handle_after_cron();
+            if (isset($backup['filename'])) {
+              Logger::log(__("Automatic backup successed: ", 'backup-backup') . $backup['filename']);
+            } else {
+              Logger::log(__("Automatic backup successed", 'backup-backup'));
+            }
             $this->set_last_cron('1', $now);
           } elseif ($backup['status'] == 'msg') {
             $this->handle_cron_error($backup['why']);
@@ -862,6 +877,8 @@
         $this->handle_cron_error($e);
         $this->set_last_cron('5', $now);
       }
+      
+      $this->handle_after_cron();
 
       if (file_exists(BMI_BACKUPS . '/.cron')) {
         @unlink(BMI_BACKUPS . '/.cron');
@@ -872,7 +889,7 @@
       wp_clear_scheduled_hook('bmi_do_backup_right_now');
       wp_schedule_single_event($time, 'bmi_do_backup_right_now');
 
-      $file = BMI_INCLUDES . '/htaccess/.plan';
+      $file = BMI_TMP . DIRECTORY_SEPARATOR . '.plan';
       file_put_contents($file, $time);
     }
 
@@ -949,7 +966,7 @@
     public function handle_after_actions() {
 
       // Handle After Migration actions
-      $afterMigrationLock = BMI_INCLUDES . DIRECTORY_SEPARATOR . 'htaccess' . DIRECTORY_SEPARATOR . '.migrationFinished';
+      $afterMigrationLock = BMI_TMP . DIRECTORY_SEPARATOR . '.migrationFinished';
       if (file_exists($afterMigrationLock)) {
         if (strpos(site_url(), 'tastewp') !== false) {
 

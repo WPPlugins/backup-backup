@@ -132,8 +132,8 @@
         'start' => $fields['content-start'],
         'filessofar' => $fields['content-filessofar'],
         'total_files' => $fields['content-total'],
-        'browser' => $fields['content-browser']
-        // 'shareallowed' => $fields['content-shareallowed']
+        'browser' => $fields['content-browser'],
+        'bmitmp' => $fields['content-bmitmp']
       ],
       $fields['content-it'],
       $fields['content-dbit'],
