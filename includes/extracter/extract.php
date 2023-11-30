@@ -216,6 +216,14 @@
       $files = [];
       $dirs = [];
 
+      $preventMoveFiles = [
+        'wp-config.php',
+        'debug.log',
+        '.user.ini',
+        'php.ini',
+        '.htaccess'
+      ];
+
       foreach ($rii as $file) {
         if (!$file->isDir()) {
           $files[] = substr($file->getPathname(), $sublen);
@@ -241,12 +249,7 @@
       }
 
       for ($i = 0; $i < sizeof($files); ++$i) {
-        if (strpos($files[$i], 'debug.log') !== false) {
-          array_splice($files, $i, 1);
-
-          break;
-        }
-        if (strpos($files[$i], 'wp-config.php') !== false && $this->same_domain != true) {
+        if (in_array(basename($files[$i]), $preventMoveFiles) !== false) {
           array_splice($files, $i, 1);
 
           break;

@@ -542,7 +542,7 @@ class Zip {
           $back = 0;
           $chunk = $chunks[$i];
           $chunk = array_filter($chunk, function ($path) {
-            if (is_readable($path) && file_exists($path)) return true;
+            if (is_readable($path) && file_exists($path) && !is_link($path)) return true;
             else {
               $this->zip_progress->log(sprintf(__("Excluding file that cannot be read: %s", 'backup-backup'), $path), 'warn');
               return false;
@@ -550,7 +550,7 @@ class Zip {
           });
           
           if (sizeof($chunk) > 0) {
-            $back = $lib->add($chunk, PCLZIP_OPT_REMOVE_PATH, $abs, PCLZIP_OPT_ADD_PATH, 'wordpress' . DIRECTORY_SEPARATOR/*, PCLZIP_OPT_ADD_TEMP_FILE_ON*/, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $safe_limit);
+            $back = $lib->add($chunk, PCLZIP_OPT_REMOVE_PATH, $abs, PCLZIP_OPT_ADD_PATH, 'wordpress' . DIRECTORY_SEPARATOR, PCLZIP_OPT_ADD_TEMP_FILE_ON, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $safe_limit);
           }
           if ($back == 0) {
             $this->zip_failed($lib->errorInfo(true));
@@ -614,7 +614,7 @@ class Zip {
         $this->zip_progress->log(__("Adding manifest...", 'backup-backup'), 'INFO');
         try {
 
-          $maback = $lib->add($files, PCLZIP_OPT_REMOVE_PATH, $database_file_dir, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $safe_limit);
+          $maback = $lib->add($files, PCLZIP_OPT_REMOVE_PATH, $database_file_dir, PCLZIP_OPT_ADD_TEMP_FILE_ON, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $safe_limit);
 
           if ($maback == 0) {
             $this->zip_failed($lib->errorInfo(true));

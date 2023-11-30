@@ -1067,6 +1067,17 @@
 
               $backupname = $get_bid;
               $file = $this->fixSlashes(BMI_BACKUPS . DIRECTORY_SEPARATOR . $backupname);
+              
+              $outsideDir = false;
+              if (!(file_exists($file) && $this->fixSlashes(dirname($file)) == $this->fixSlashes(BMI_BACKUPS))) {
+                $outsideDir = true;
+              }
+              
+              if (strpos(strtolower(mime_content_type($file)), 'zip') === false || $outsideDir) {
+                header('HTTP/1.0 423 Locked');
+                _e("Incorrect usage of the query request.", 'backup-backup');
+                exit;
+              }
 
               if (Dashboard\bmi_get_config('OTHER:DOWNLOAD:DIRECT') == 'true') {
                 if (file_exists(BMI_BACKUPS . DIRECTORY_SEPARATOR . '.htaccess')) @unlink(BMI_BACKUPS . DIRECTORY_SEPARATOR . '.htaccess');
@@ -1079,49 +1090,48 @@
               }
 
               // Prevent parent directory downloading
-              if (file_exists($file) && $this->fixSlashes(dirname($file)) == $this->fixSlashes(BMI_BACKUPS)) {
-                if (ob_get_contents()) ob_end_clean();
+              if (ob_get_contents()) ob_end_clean();
 
-                if ($this->isFunctionEnabled('ignore_user_abort')) @ignore_user_abort(true);
-                if ($this->isFunctionEnabled('set_time_limit')) @set_time_limit(16000);
-                if ($this->isFunctionEnabled('headers_sent') && $this->isFunctionEnabled('session_status')) {
-                  if (!headers_sent() && session_status() === PHP_SESSION_DISABLED) {
-                    if ($this->isFunctionEnabled('ini_set')) {
-                      @ini_set('max_execution_time', '259200');
-                      @ini_set('max_input_time', '259200');
-                      @ini_set('session.gc_maxlifetime', '1200');
-                      @ini_set('memory_limit', '-1');
-                      if (@ini_get('zlib.output_compression')) {
-                        @ini_set('zlib.output_compression', 'Off');
-                      }
+              if ($this->isFunctionEnabled('ignore_user_abort')) @ignore_user_abort(true);
+              if ($this->isFunctionEnabled('set_time_limit')) @set_time_limit(16000);
+              if ($this->isFunctionEnabled('headers_sent') && $this->isFunctionEnabled('session_status')) {
+                if (!headers_sent() && session_status() === PHP_SESSION_DISABLED) {
+                  if ($this->isFunctionEnabled('ini_set')) {
+                    @ini_set('max_execution_time', '259200');
+                    @ini_set('max_input_time', '259200');
+                    @ini_set('session.gc_maxlifetime', '1200');
+                    @ini_set('memory_limit', '-1');
+                    if (@ini_get('zlib.output_compression')) {
+                      @ini_set('zlib.output_compression', 'Off');
                     }
                   }
                 }
-
-                if (strlen(session_id()) > 0) session_write_close();
-
-                $fp = @fopen($file, 'rb');
-
-                // header('X-Sendfile: ' . $file);
-                // header('X-Sendfile-Type: X-Accel-Redirect');
-                // header('X-Accel-Redirect: ' . $file);
-                // header('X-Accel-Buffering: yes');
-                header('Expires: 0');
-                header('Pragma: public');
-                header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
-                header('Content-Disposition: attachment; filename="' . $backupname . '"');
-                header('Content-Type: application/octet-stream');
-                header('Content-Transfer-Encoding: binary');
-                header('Content-Length: ' . filesize($file));
-                header('Content-Description: File Transfer');
-                http_response_code(200);
-
-                if (ob_get_level()) ob_end_clean();
-
-                fpassthru($fp);
-                fclose($fp);
-                exit;
               }
+
+              if (strlen(session_id()) > 0) session_write_close();
+
+              $fp = @fopen($file, 'rb');
+
+              // header('X-Sendfile: ' . $file);
+              // header('X-Sendfile-Type: X-Accel-Redirect');
+              // header('X-Accel-Redirect: ' . $file);
+              // header('X-Accel-Buffering: yes');
+              header('Expires: 0');
+              header('Pragma: public');
+              header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
+              header('Content-Disposition: attachment; filename="' . $backupname . '"');
+              header('Content-Type: application/octet-stream');
+              header('Content-Transfer-Encoding: binary');
+              header('Content-Length: ' . filesize($file));
+              header('Content-Description: File Transfer');
+              http_response_code(200);
+
+              if (ob_get_level()) ob_end_clean();
+
+              fpassthru($fp);
+              fclose($fp);
+              exit;
+
             } else {
               if (ob_get_contents()) ob_end_clean();
               header('HTTP/1.0 423 Locked');
@@ -1208,14 +1218,14 @@
               } else if ($get_pid == 'latest_full.log') {
                 $progress = dirname(BMI_BACKUPS) . DIRECTORY_SEPARATOR . 'backups' . DIRECTORY_SEPARATOR . 'latest_progress.log';
                 $logs = dirname(BMI_BACKUPS) . DIRECTORY_SEPARATOR . 'backups' . DIRECTORY_SEPARATOR . 'latest.log';
-                if ((file_exists($progress) && file_exists($logs) && ((time() - filemtime($progress)) < (60 * 5))) || current_user_can('administrator')) {
+                if ((file_exists($progress) && file_exists($logs) && ((time() - filemtime($progress)) < (60 * 1))) || current_user_can('administrator')) {
                   if (ob_get_level()) ob_end_clean();
                   readfile($progress);
                   echo "\n";
                   $this->readFileSensitive($logs);
                   exit;
                 } else {
-                  if (file_exists($progress) && !(time() - filemtime($progress)) < (60 * 5)) {
+                  if (file_exists($progress) && !(time() - filemtime($progress)) < (60 * 1)) {
                     if (ob_get_level()) ob_end_clean();
                     echo __("Due to security reasons access to this file is disabled at this moment.", 'backup-backup') . "\n";
                     echo __("Human readable: file expired.", 'backup-backup');
@@ -1229,14 +1239,14 @@
               } else if ($get_pid == 'latest_migration_full.log') {
                 $progress = dirname(BMI_BACKUPS) . DIRECTORY_SEPARATOR . 'backups' . DIRECTORY_SEPARATOR . 'latest_migration_progress.log';
                 $logs = dirname(BMI_BACKUPS) . DIRECTORY_SEPARATOR . 'backups' . DIRECTORY_SEPARATOR . 'latest_migration.log';
-                if ((file_exists($progress) && file_exists($logs) && ((time() - filemtime($progress)) < (60 * 5))) || current_user_can('administrator')) {
+                if ((file_exists($progress) && file_exists($logs) && ((time() - filemtime($progress)) < (60 * 1))) || current_user_can('administrator')) {
                   if (ob_get_level()) ob_end_clean();
                   readfile($progress);
                   echo "\n";
                   $this->readFileSensitive($logs);
                   exit;
                 } else {
-                  if (file_exists($progress) && !(time() - filemtime($progress)) < (60 * 5)) {
+                  if (file_exists($progress) && !(time() - filemtime($progress)) < (60 * 1)) {
                     if (ob_get_level()) ob_end_clean();
                     echo __("Due to security reasons access to this file is disabled at this moment.", 'backup-backup') . "\n";
                     echo __("Human readable: file expired.", 'backup-backup');
@@ -1250,14 +1260,14 @@
               } else if ($get_pid == 'latest_staging_full.log') {
                 $progress = BMI_STAGING . DIRECTORY_SEPARATOR . 'latest_staging_progress.log';
                 $logs = BMI_STAGING . DIRECTORY_SEPARATOR . 'latest_staging.log';
-                if ((file_exists($progress) && file_exists($logs) && ((time() - filemtime($progress)) < (60 * 5))) || current_user_can('administrator')) {
+                if ((file_exists($progress) && file_exists($logs) && ((time() - filemtime($progress)) < (60 * 1))) || current_user_can('administrator')) {
                   if (ob_get_level()) ob_end_clean();
                   readfile($progress);
                   echo "\n";
                   $this->readFileSensitive($logs);
                   exit;
                 } else {
-                  if (file_exists($progress) && !(time() - filemtime($progress)) < (60 * 5)) {
+                  if (file_exists($progress) && !(time() - filemtime($progress)) < (60 * 1)) {
                     if (ob_get_level()) ob_end_clean();
                     echo __("Due to security reasons access to this file is disabled at this moment.", 'backup-backup') . "\n";
                     echo __("Human readable: file expired.", 'backup-backup');
@@ -1272,7 +1282,7 @@
                 $file = dirname(BMI_BACKUPS) . DIRECTORY_SEPARATOR . 'backups' . DIRECTORY_SEPARATOR . $get_pid;
                 if ($get_pid == 'latest_staging.log') $file = BMI_STAGING . DIRECTORY_SEPARATOR . $get_pid;
                 if ($get_pid == 'latest_staging_progress.log') $file = BMI_STAGING . DIRECTORY_SEPARATOR . $get_pid;
-                if (file_exists($file) && (((time() - filemtime($file)) < (60 * 5)) || current_user_can('administrator'))) {
+                if (file_exists($file) && (((time() - filemtime($file)) < (60 * 1)) || current_user_can('administrator'))) {
                   if (ob_get_level()) ob_end_clean();
 
                   $this->readFileSensitive($file);
@@ -1286,7 +1296,7 @@
                   echo __("[DOWNLOAD GENERATED] Last update (date): ", 'backup-backup') . date('Y-m-d H:i:s', filemtime($file)) . " \n";
                   exit;
                 } else {
-                  if (file_exists($file) && !(time() - filemtime($file)) < (60 * 5)) {
+                  if (file_exists($file) && !(time() - filemtime($file)) < (60 * 1)) {
                     if (ob_get_level()) ob_end_clean();
                     echo __("Due to security reasons access to this file is disabled at this moment.", 'backup-backup') . "\n";
                     echo __("Human readable: file expired.", 'backup-backup');

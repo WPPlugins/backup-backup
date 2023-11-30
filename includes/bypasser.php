@@ -539,7 +539,8 @@
             $back = BMI_BACKUPS . DIRECTORY_SEPARATOR . $this->backupname;
             if (BMI_CLI_REQUEST) {
               if (!isset($this->zip_initialized)) {
-                $this->_zip->open($back, \ZipArchive::CREATE);
+                if (file_exists($back)) $this->_zip->open($back);
+                else $this->_zip->open($back, \ZipArchive::CREATE);
               }
             } else {
               if (file_exists($back)) $this->_zip->open($back);
@@ -645,6 +646,9 @@
             require_once $alternative;
             if ($this->it === 1) {
               $this->output->log('Using dedicated PclZIP for Pro', 'INFO');
+              if ($dbLog == true) {
+                $this->output->log('Adding database SQL file(s) to the backup file.', 'STEP');
+              }
             }
           }
 
@@ -672,13 +676,16 @@
           });
 
           // Add files
-          if ($final) {
+          if ($final || $dbLog) {
 
             // Final configuration
             if (sizeof($files) > 0) {
-              $back = $this->_lib->add($files, PCLZIP_OPT_REMOVE_PATH, BMI_TMP . DIRECTORY_SEPARATOR, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $this->safelimit);
+              $back = $this->_lib->add($files, PCLZIP_OPT_REMOVE_PATH, BMI_TMP . DIRECTORY_SEPARATOR, PCLZIP_OPT_ADD_TEMP_FILE_ON, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $this->safelimit);
             }
-            $this->final_made = true;
+            
+            if ($dbLog === false) {
+              $this->final_made = true;
+            }
 
           } else {
 
@@ -687,7 +694,7 @@
 
             // Casual configuration
             if (sizeof($files) > 0) {
-              $back = $this->_lib->add($files, PCLZIP_OPT_REMOVE_PATH, ABSPATH, PCLZIP_OPT_ADD_PATH, $add_path, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $this->safelimit);
+              $back = $this->_lib->add($files, PCLZIP_OPT_REMOVE_PATH, ABSPATH, PCLZIP_OPT_ADD_PATH, $add_path, PCLZIP_OPT_ADD_TEMP_FILE_ON, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $this->safelimit);
             }
 
           }
@@ -1040,7 +1047,7 @@
 
           if (BMI_CLI_REQUEST === true || $dbBatchingEnabled === false) {
 
-            $this->output->log('Exporting database via bypasser.php @ CLI', 'VERBOSE');
+            $this->output->log('Exporting database via bypasser.php @ CLI || batching disabled', 'VERBOSE');
             $results = $db_exporter->export();
 
             $this->output->log("Database backup finished", 'SUCCESS');
