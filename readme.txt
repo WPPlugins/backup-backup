@@ -2,8 +2,8 @@
 Contributors: Migrate
 Tags: Migration, Backup, Staging, Migrate, Backups, Restore, All In One, Duplicate, Clone, Import, Export, Transfer
 Requires at least: 4.6
-Tested up to: 6.4.1
-Stable tag: 1.3.7
+Tested up to: 6.4.2
+Stable tag: 1.3.8
 License: GPLv3
 Requires PHP: 5.6
 
@@ -162,6 +162,10 @@ Vietnamese: [Tạo sao lưu, khôi phục các bản sao lưu và di chuyển c�
 5. The plugin should be shown below the settings menu.
 
 == Changelog ==
+
+= 1.3.8 =
+* [FIX] Patched reported CVE - please upgrade
+* [NOTE] Tested with WP 6.4.2
 
 = 1.3.7 =
 * [PRO] Fixed staility of Google Drive connection getting disconnected randomly
@@ -685,11 +689,7 @@ Vietnamese: [Tạo sao lưu, khôi phục các bản sao lưu và di chuyển c�
 
 == Upgrade Notice ==
 
-= 1.3.7 =
-What's new in 1.3.7?
-* [PRO] Fixed staility of Google Drive connection getting disconnected randomly
-* [FIX] Scheduled backup status and minimized change of internal server error email
-* [CHANGE] New protected directory for temporary backup database dump
-* [CHANGE] Backup temporary chunk files moved to new directory
-* [CHANGE] Decreased accessibility time of progress logs when user gets logged out after restoration
-* [CHANGE] Increased tolerance for scheduled backups time
+= 1.3.8 =
+What's new in 1.3.8?
+* [FIX] Patched reported CVE - please upgrade
+* [NOTE] Tested with WP 6.4.2

@@ -1731,6 +1731,10 @@
 
       $error = 0;
       $created = false;
+      
+      if (!preg_match("/^[a-zA-Z0-9\_\-\/]+$/", $dir_path)) {
+        return ['status' => 'msg', 'why' => __('Entered directory/path name does not match allowed characters (Local Storage).', 'backup-backup'), 'level' => 'warning'];
+      }
 
       if (!file_exists($dir_path)) {
         $created = true;
