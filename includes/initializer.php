@@ -226,7 +226,7 @@
         if (basename($current_directory) == 'backup-migration') {
 
           require_once BMI_INCLUDES . '/ajax.php';
-          $handler_a = new BMI_Ajax();
+          $handler_a = new BMI_Ajax(true);
 
           $handler_a->post['directory'] = dirname($current_directory) . DIRECTORY_SEPARATOR . 'backup-migration-' . $this->randomString(10);
           $handler_a->post['access'] = Dashboard\bmi_get_config('STORAGE::DIRECT::URL');
@@ -340,7 +340,7 @@
               $progress = &$GLOBALS['bmi_backup_progress'];
               $this->handleErrorDuringBackup($e->getMessage(), $e->getFile(), $e->getLine(), $progress);
             }
-              if ($_POST['f'] == 'restore-backup') {
+            if ($_POST['f'] == 'restore-backup') {
               $progress = &$GLOBALS['bmi_migration_progress'];
               $this->handleErrorDuringRestore($e->getMessage(), $e->getFile(), $e->getLine(), $progress);
             }

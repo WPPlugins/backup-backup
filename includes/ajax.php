@@ -1732,7 +1732,7 @@
       $error = 0;
       $created = false;
       
-      if (!preg_match("/^[a-zA-Z0-9\_\-\/]+$/", $dir_path)) {
+      if (!preg_match("/^[a-zA-Z0-9\_\-\/\.]+$/", $dir_path)) {
         return ['status' => 'msg', 'why' => __('Entered directory/path name does not match allowed characters (Local Storage).', 'backup-backup'), 'level' => 'warning'];
       }
 
@@ -1746,7 +1746,7 @@
         if (isset($this->post['gdrivedirname'])) {
           $gdrivedirname = $this->post['gdrivedirname'];
 
-          if (!preg_match("/^[a-zA-Z0-9\_\-]+$/", $gdrivedirname)) {
+          if (!preg_match("/^[a-zA-Z0-9\_\-\.]+$/", $gdrivedirname)) {
             return ['status' => 'msg', 'why' => __('Entered directory name does not match allowed characters (Google Drive).', 'backup-backup'), 'level' => 'warning'];
           }
 
@@ -2280,6 +2280,7 @@
       $ignored_folders = $ignored_folders_default;
       $ignored_paths_default = [BMI_CONFIG_DIR, BMI_BACKUPS, BMI_ROOT_DIR];
       $ignored_paths_default[] = "***ABSPATH***/wp-content/ai1wm-backups";
+      $ignored_paths_default[] = "***ABSPATH***/wp-content/ai1wm-backups-old";
       $ignored_paths_default[] = "***ABSPATH***/wp-content/mwp-download";
       $ignored_paths_default[] = "***ABSPATH***/wp-content/uploads/wp-clone";
       $ignored_paths_default[] = "***ABSPATH***/wp-content/updraft";
@@ -2295,6 +2296,7 @@
       
       // Exclude cache directory permanently as it's just cache
       $ignored_paths_default[] = "***ABSPATH***/wp-content/cache";
+      $ignored_paths_default[] = "***ABSPATH***/wp-content/cache_bak";
       $ignored_paths_default[] = "***ABSPATH***/wp-content/uploads/cache";
       
       // Add staging sites to permanent exclusion rules

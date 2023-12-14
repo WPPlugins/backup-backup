@@ -3,7 +3,7 @@ Contributors: Migrate
 Tags: Migration, Backup, Staging, Migrate, Backups, Restore, All In One, Duplicate, Clone, Import, Export, Transfer
 Requires at least: 4.6
 Tested up to: 6.4.2
-Stable tag: 1.3.8
+Stable tag: 1.3.9
 License: GPLv3
 Requires PHP: 5.6
 
@@ -28,7 +28,7 @@ Use a wide choice of configuration options:
 
 This plugin is all in one solution if you need to migrate your site to another host or just restore the local backup.
 
-Note: This (free) version is limited to backups of 2GB in size. For unlimited sizes, please have a look at the [Premium Plugin](https://backupbliss.com).
+Note: This (free) version is limited to backups of 2GB in size. For unlimited sizes, please have a look at the [Premium Plugin](https://backupbliss.com). The code of this free plugin is licensed under [GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html), however, we claim rights to other content. Please read the full [Terms of Use](https://backupbliss.com/terms) that touch other points as well and apply in entirety.
 
 If any questions come up, please ask us in the [Support Forum](https://wordpress.org/support/plugin/backup-backup) - we're always happy to help!
 
@@ -162,6 +162,11 @@ Vietnamese: [Tạo sao lưu, khôi phục các bản sao lưu và di chuyển c�
 5. The plugin should be shown below the settings menu.
 
 == Changelog ==
+
+= 1.3.9 =
+* [FIX] Fixed issue where user could not change storage path that contain "dot"
+* [FIX] Adjusted our hotfix patches to not prevent third party ajax calls without nonces
+* [NOTE] Tested with PHP 8.3 (+CLI cmds) 
 
 = 1.3.8 =
 * [FIX] Patched reported CVE - please upgrade
@@ -689,7 +694,8 @@ Vietnamese: [Tạo sao lưu, khôi phục các bản sao lưu và di chuyển c�
 
 == Upgrade Notice ==
 
-= 1.3.8 =
-What's new in 1.3.8?
-* [FIX] Patched reported CVE - please upgrade
-* [NOTE] Tested with WP 6.4.2
+= 1.3.9 =
+What's new in 1.3.9?
+* [FIX] Fixed issue where user could not change storage path that contain "dot"
+* [FIX] Adjusted our hotfix patches to not prevent third party ajax calls without nonces
+* [NOTE] Tested with PHP 8.3 (+CLI cmds) 
