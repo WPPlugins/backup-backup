@@ -3,7 +3,7 @@ Contributors: Migrate
 Tags: Migration, Backup, Staging, Migrate, Backups, Restore, All In One, Duplicate, Clone, Import, Export, Transfer
 Requires at least: 4.6
 Tested up to: 6.4.2
-Stable tag: 1.3.9
+Stable tag: 1.4.0
 License: GPLv3
 Requires PHP: 5.6
 
@@ -162,6 +162,10 @@ Vietnamese: [Tạo sao lưu, khôi phục các bản sao lưu và di chuyển c�
 5. The plugin should be shown below the settings menu.
 
 == Changelog ==
+
+= 1.4.0 =
+* [PRO] Fixed issues with dead output of Google Drive backups
+* [FIX] Improved plugin security (important upgrade – CVE-2023-6972, CVE-2023-6971, CVE-2023-7002)
 
 = 1.3.9 =
 * [FIX] Fixed issue where user could not change storage path that contain "dot"
@@ -694,8 +698,8 @@ Vietnamese: [Tạo sao lưu, khôi phục các bản sao lưu và di chuyển c�
 
 == Upgrade Notice ==
 
-= 1.3.9 =
-What's new in 1.3.9?
-* [FIX] Fixed issue where user could not change storage path that contain "dot"
-* [FIX] Adjusted our hotfix patches to not prevent third party ajax calls without nonces
-* [NOTE] Tested with PHP 8.3 (+CLI cmds) 
+= 1.4.0 =
+What's new in 1.4.0?
+* IMPORTANT SECURITY UPGRADE
+* [PRO] Fixed issues with dead output of Google Drive backups
+* [FIX] Improved plugin security (important upgrade – CVE-2023-6972, CVE-2023-6971, CVE-2023-7002)

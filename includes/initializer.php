@@ -307,6 +307,8 @@
       if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
         if ((isset($_POST['token']) && $_POST['token'] == 'bmi' && isset($_POST['f']) && is_admin()) || $cli) {
           try {
+            
+            if (gettype($cli) != 'boolean') $cli = false;
 
             // Extend execution time
             if ($this->isFunctionEnabled('headers_sent') && $this->isFunctionEnabled('session_status')) {

@@ -50,8 +50,8 @@
 
       // Sanitize User Input
       $this->post = BMP::sanitize($_POST);
-
-      // Check nonce
+      
+      // Check nonce for non PHP CLI usage (ignore while self requested via previously verified nonce to PHP CLI)
       if (check_ajax_referer('backup-migration-ajax', 'nonce', false) === false && $initializedWithCLI === false) {
         return wp_send_json_error(['reason' => 'not authorized request']);
       }
@@ -1439,7 +1439,7 @@
       $progressfile = $progress;
       $lockfile = $lock;
 
-      $ch = curl_init(str_replace(' ', '%20', $url));
+      $ch = curl_init(str_replace(' ', '%20', rawurldecode($url)));
       curl_setopt($ch, CURLOPT_TIMEOUT, 0);
 
       curl_setopt($ch, CURLOPT_FILE, $fp);
@@ -1496,12 +1496,27 @@
       $migration->start();
 
       $tmp_name = 'backup_' . time() . '.zip';
+      
+      // Missing URL parameter
+      if (!isset($this->post['url'])) {
+        wp_send_json_error();
+      }
 
       if (defined('BMI_USING_CLI_FUNCTIONALITY') && BMI_USING_CLI_FUNCTIONALITY === true && defined('BMI_CLI_ARGUMENT')) {
         $url = BMI_CLI_ARGUMENT;
       } else {
         $url = $this->post['url'];
       }
+
+      $url = rawurlencode(sanitize_text_field($url)); // or esc_attr but rawurlencode should be fine
+      
+      // Just why not {
+      $url = str_replace('$', '%24', $url);
+      $url = str_replace('`', '%60', $url);
+      $url = str_replace('"', '%22', $url);
+      $url = str_replace('\\', '%5C', $url);
+      $url = str_replace('&amp;', '&', $url);
+      // }
 
       $dest = BMI_BACKUPS . '/' . $tmp_name;
       $progress = BMI_BACKUPS . '/latest_migration_progress.log';

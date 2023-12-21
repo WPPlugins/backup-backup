@@ -106,7 +106,27 @@
 
       $this->lock_cli = BMI_BACKUPS . '/.backup_cli_lock';
       if ($this->it > 1) @touch($this->lock_cli);
+      
+      if ($this->isFunctionEnabled('ini_set')) {
+        ini_set('log_errors', 1);
+        ini_set('error_log', BMI_CONFIG_DIR . '/background-errors.log');
+      }
 
+    }
+    
+    // Make sure it's impossible to unlink some files
+    public function unlinksafe($path) {
+      
+      if (substr($path, 0, 7) == 'file://') {
+        $path = substr($path, 7);
+      }
+      
+      $path = realpath($path);
+      if ($path === false) return;
+      if (strpos($path, 'wp-config.php') !== false) return;
+      
+      @unlink('file://' . $path);
+      
     }
 
     // Human size from bytes
@@ -123,19 +143,22 @@
     public function send_beat($manual = false, &$logger = null) {
 
       try {
+        
+        $fofs = 0;
+        if (substr($this->config, 0, 7) == 'file://') $fofs = 7;
 
         $header = array(
           // 'Content-Type:Application/x-www-form-urlencoded',
           'Content-Accept:*/*',
           'Access-Control-Allow-Origin:*',
-          'Content-ConfigDir:' . $this->config,
-          'Content-Content:' . $this->content,
-          'Content-Backups:' . $this->backups,
+          'Content-ConfigDir:' . substr($this->config, $fofs),
+          'Content-Content:' . substr($this->content, $fofs),
+          'Content-Backups:' . substr($this->backups, $fofs),
           'Content-Identy:' . $this->identy,
           'Content-Url:' . $this->url,
-          'Content-Abs:' . $this->abs,
-          'Content-Dir:' . $this->dir,
-          'Content-Manifest:' . $this->manifest,
+          'Content-Abs:' . substr($this->abs, $fofs),
+          'Content-Dir:' . substr($this->dir, $fofs),
+          'Content-Manifest:' . substr($this->manifest, $fofs),
           'Content-Name:' . $this->backupname,
           'Content-Safelimit:' . $this->safelimit,
           'Content-Start:' . $this->backupstart,
@@ -145,7 +168,7 @@
           'Content-It:' . $this->it,
           'Content-Dbit:' . $this->dbit,
           'Content-Dblast:' . $this->dblast,
-          'Content-Bmitmp:' . BMI_TMP,
+          'Content-Bmitmp:' . substr(BMI_TMP, $fofs),
           'Content-Browser:' . $this->browserSide ? 'true' : 'false'
         );
 
@@ -191,7 +214,7 @@
         }
 
         curl_close($c);
-        // if (file_exists($ckfile)) @unlink($ckfile);
+        // if (file_exists($ckfile)) $this->unlinksafe($ckfile);
         if (isset($this->output)) $this->output->end();
 
       } catch (Exception $e) {
@@ -226,30 +249,30 @@
       $identyfile = $this->identyfile;
       $logfile = BMI_TMP . DIRECTORY_SEPARATOR . 'bmi_logs_this_backup.log';
       $clidata = BMI_TMP . DIRECTORY_SEPARATOR . 'bmi_cli_data.json';
-      if (file_exists($this->fileList)) @unlink($this->fileList);
-      if (file_exists($this->dbfile)) @unlink($this->dbfile);
-      if (file_exists($this->manifest)) @unlink($this->manifest);
-      if (file_exists($logfile)) @unlink($logfile);
-      if (file_exists($clidata)) @unlink($clidata);
-      if (file_exists($identyfile)) @unlink($identyfile);
-      if (file_exists($identyfile . '-running')) @unlink($identyfile . '-running');
-      if (file_exists($this->lock_cli)) @unlink($this->lock_cli);
+      if (file_exists($this->fileList)) $this->unlinksafe($this->fileList);
+      if (file_exists($this->dbfile)) $this->unlinksafe($this->dbfile);
+      if (file_exists($this->manifest)) $this->unlinksafe($this->manifest);
+      if (file_exists($logfile)) $this->unlinksafe($logfile);
+      if (file_exists($clidata)) $this->unlinksafe($clidata);
+      if (file_exists($identyfile)) $this->unlinksafe($identyfile);
+      if (file_exists($identyfile . '-running')) $this->unlinksafe($identyfile . '-running');
+      if (file_exists($this->lock_cli)) $this->unlinksafe($this->lock_cli);
 
       // Remove backup
-      if (file_exists(BMI_BACKUPS . '/.running')) @unlink(BMI_BACKUPS . '/.running');
-      if (file_exists(BMI_BACKUPS . '/.abort')) @unlink(BMI_BACKUPS . '/.abort');
+      if (file_exists(BMI_BACKUPS . '/.running')) $this->unlinksafe(BMI_BACKUPS . '/.running');
+      if (file_exists(BMI_BACKUPS . '/.abort')) $this->unlinksafe(BMI_BACKUPS . '/.abort');
 
       // Remove group folder
       if (file_exists($this->identyFolder)) {
         $files = glob($this->identyFolder . '/*');
-        foreach ($files as $file) if (is_file($file)) unlink($file);
+        foreach ($files as $file) if (is_file($file)) $this->unlinksafe($file);
         @rmdir($this->identyFolder);
       }
 
       // Remove tmp database files
       if (file_exists($this->db_dir_v2) && is_dir($this->db_dir_v2)) {
         $files = glob($this->db_dir_v2 . '/*');
-        foreach ($files as $file) if (is_file($file)) unlink($file);
+        foreach ($files as $file) if (is_file($file)) $this->unlinksafe($file);
         if (is_dir($this->db_dir_v2)) @rmdir($this->db_dir_v2);
       }
 
@@ -315,7 +338,7 @@
       $this->remove_commons();
 
       // Remove backup
-      if (file_exists(BMI_BACKUPS . DIRECTORY_SEPARATOR . $this->backupname)) @unlink(BMI_BACKUPS . DIRECTORY_SEPARATOR . $this->backupname);
+      if (file_exists(BMI_BACKUPS . DIRECTORY_SEPARATOR . $this->backupname)) $this->unlinksafe(BMI_BACKUPS . DIRECTORY_SEPARATOR . $this->backupname);
 
       // Abort step
       $this->output->log('Aborting backup... ', 'STEP');
@@ -404,7 +427,7 @@
 
         fclose($file);
         usleep(100);
-        if (file_exists($this->fileList)) @unlink($this->fileList);
+        if (file_exists($this->fileList)) $this->unlinksafe($this->fileList);
 
       } else {
 
@@ -412,7 +435,7 @@
 
       }
 
-      if (file_exists($this->fileList)) @unlink($this->fileList);
+      if (file_exists($this->fileList)) $this->unlinksafe($this->fileList);
       $this->output->log('Batches completed...', 'SUCCESS');
 
     }
@@ -426,8 +449,7 @@
       $log_file = fopen($logs, 'w');
                   fwrite($log_file, file_get_contents(BMI_BACKUPS . DIRECTORY_SEPARATOR . 'latest.log'));
                   fclose($log_file);
-
-      $files = [$logs, $this->manifest];
+      $files = [substr($logs, 7), substr($this->manifest, 7)];
 
       return $files;
 
@@ -578,7 +600,7 @@
                 if (file_exists($files[$i]) && is_readable($files[$i]) && !is_link($files[$i])) {
 
                   // Calculate Path in ZIP
-                  $path = 'wordpress' . DIRECTORY_SEPARATOR . substr($files[$i], strlen(ABSPATH));
+                  $path = 'wordpress' . DIRECTORY_SEPARATOR . substr($files[$i], strlen(ABSPATH) - 7);
 
                   // Add the file
                   $this->_zip->addFile($files[$i], $path);
@@ -602,7 +624,7 @@
 
                 // Remove batch
                 if ($file_list && file_exists($file_list)) {
-                  @unlink($file_list);
+                  $this->unlinksafe($file_list);
                 }
 
               } else {
@@ -615,7 +637,7 @@
 
               // Remove batch
               if ($file_list && file_exists($file_list)) {
-                @unlink($file_list);
+                $this->unlinksafe($file_list);
               }
 
             }
@@ -680,7 +702,7 @@
 
             // Final configuration
             if (sizeof($files) > 0) {
-              $back = $this->_lib->add($files, PCLZIP_OPT_REMOVE_PATH, BMI_TMP . DIRECTORY_SEPARATOR, PCLZIP_OPT_ADD_TEMP_FILE_ON, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $this->safelimit);
+              $back = $this->_lib->add($files, PCLZIP_OPT_REMOVE_PATH, substr(BMI_TMP, 7) . DIRECTORY_SEPARATOR, PCLZIP_OPT_ADD_TEMP_FILE_ON, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $this->safelimit);
             }
             
             if ($dbLog === false) {
@@ -694,7 +716,7 @@
 
             // Casual configuration
             if (sizeof($files) > 0) {
-              $back = $this->_lib->add($files, PCLZIP_OPT_REMOVE_PATH, ABSPATH, PCLZIP_OPT_ADD_PATH, $add_path, PCLZIP_OPT_ADD_TEMP_FILE_ON, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $this->safelimit);
+              $back = $this->_lib->add($files, PCLZIP_OPT_REMOVE_PATH, substr(ABSPATH, 7), PCLZIP_OPT_ADD_PATH, $add_path, PCLZIP_OPT_ADD_TEMP_FILE_ON, PCLZIP_OPT_TEMP_FILE_THRESHOLD, $this->safelimit);
             }
 
           }
@@ -709,7 +731,7 @@
           } else {
 
             if ($file_list && file_exists($file_list)) {
-              @unlink($file_list);
+              $this->unlinksafe($file_list);
             }
 
           }
@@ -734,16 +756,16 @@
     public function zip_batch() {
 
       if ($this->it === 1) {
-
+        
         $files = [];
         if (file_exists($this->dbfile)) {
-          $files[] = $this->dbfile;
+          $files[] = substr($this->dbfile, 7);
         } elseif (file_exists($this->db_dir_v2) && is_dir($this->db_dir_v2)) {
           $this->db_v2_engine = true;
           $db_files = scandir($this->db_dir_v2);
           foreach ($db_files as $i => $name) {
             if (!($name == '.' || $name == '..')) {
-              $files[] = $this->db_dir_v2 . DIRECTORY_SEPARATOR . $name;
+              $files[] = substr($this->db_dir_v2, 7) . DIRECTORY_SEPARATOR . $name;
             }
           }
         }
@@ -765,6 +787,9 @@
 
       $total_size = 0;
       $parsed_files = [];
+      
+      $absWo = substr(ABSPATH, 7);
+      $wpcDirWo = substr(WP_CONTENT_DIR, 7);
 
       for ($i = 0; $i < sizeof($files); ++$i) {
         if (strlen(trim($files[$i])) <= 1) {
@@ -780,9 +805,9 @@
 
         $file = null;
         if ($files[$i][0] . $files[$i][1] . $files[$i][2] === '@1@') {
-          $file = WP_CONTENT_DIR . DIRECTORY_SEPARATOR . substr($files[$i], 3);
+          $file = $wpcDirWo . DIRECTORY_SEPARATOR . substr($files[$i], 3);
         } else if ($files[$i][0] . $files[$i][1] . $files[$i][2] === '@2@') {
-          $file = ABSPATH . DIRECTORY_SEPARATOR . substr($files[$i], 3);
+          $file = $absWo . DIRECTORY_SEPARATOR . substr($files[$i], 3);
         } else {
           $file = $files[$i];
         }
@@ -843,7 +868,7 @@
 
       // Remove lock
       if (file_exists($this->lock_cli)) {
-        @unlink($this->lock_cli);
+        $this->unlinksafe($this->lock_cli);
       }
 
       // Send next beat to handle next batch
@@ -986,6 +1011,13 @@
 
       return $protocol . $str;
     }
+    
+    public function isFunctionEnabled($func) {
+      $disabled = explode(',', ini_get('disable_functions'));
+      $isDisabled = in_array($func, $disabled);
+      if (!$isDisabled && function_exists($func)) return true;
+      else return false;
+    }
 
     // Database batch maker and dumper
     // We need WP instance for that to get access to wpdb
@@ -1032,6 +1064,7 @@
 
           $database_file_dir = $this->fixSlashes((dirname($database_file))) . DIRECTORY_SEPARATOR;
           $better_database_files_dir = $database_file_dir . 'db_tables';
+          $better_database_files_dir = str_replace('file:', 'file://', $better_database_files_dir);
 
           if (!is_dir($better_database_files_dir)) @mkdir($better_database_files_dir, 0755, true);
           $db_exporter = new BetterDatabaseExport($better_database_files_dir, $this->output, $this->dbit, intval($this->backupstart));

@@ -28,27 +28,39 @@
     }
   }
   
+  function bmiQuickEnd($checkFailed = -1) {
+    error_log('Backup failed with end code due to parameter checks: ' . $checkFailed);
+    die("Incorrect parameters (" . $checkFailed . ")." );
+  }
+  
   // Filter and prevent PHP filter injection
   function filterChainFix($content) {
     
     // Make sure it exist and is string
-    if (!is_string($content)) die("Incorrect parameters.");
+    if (!is_string($content)) bmiQuickEnd(1);
     
     // Check if it's not larger than max allowed path length (default systems)
-    if (strlen($content) > 256) die("Incorrect parameters.");
+    if (strlen($content) > 256) bmiQuickEnd(2);
     
     // Check if the path does not contain "php:"
-    if (strpos($content, "php:")) die("Incorrect parameters.");
+    if (strpos($content, "php:")) bmiQuickEnd(3);
     
     // Check if the path contain "|", it's not possible to use this character with our backups paths
-    if (strpos($content, "|")) die("Incorrect parameters.");
+    if (strpos($content, "|")) bmiQuickEnd(4);
     
     // Check if the directory/file exist otherwise fail
-    if (!(is_dir($content) || file_exists($content))) die("Incorrect parameters.");
+    if (!(is_dir($content) || file_exists($content))) bmiQuickEnd(5);
     
     // Return correct content
     return $content;
     
+  }
+  
+  if (!function_exists('str_ends_with')) {
+    function str_ends_with($haystack, $needle) {
+      $needle_len = strlen($needle);
+      return ($needle_len === 0 || 0 === substr_compare($haystack, $needle, -$needle_len));
+    }
   }
 
   // Get fields from header
@@ -67,6 +79,53 @@
     unset($fields[$key]);
     $fields[strtolower($key)] = $value;
   }
+
+  // Perform path and variable sanitization
+  $fields['content-identy'] = rawurlencode($fields['content-identy']);
+  $fields['content-manifest'] = 'file://' . realpath(dirname($fields['content-manifest'])) . '/bmi_backup_manifest.json';
+  $fields['content-bmitmp'] = 'file://' . realpath(dirname($fields['content-bmitmp'])) . '/tmp';
+  $fields['content-backups'] = 'file://' . realpath(dirname($fields['content-backups'])) . '/backups';
+  $fields['content-name'] = $fields['content-name'];
+  
+  $fields['content-configdir'] = 'file://' . realpath($fields['content-configdir']);
+  $fields['content-dir'] = 'file://' . realpath(dirname($fields['content-dir'])) . '/backup-backup' . '/';
+  $fields['content-abs'] = 'file://' . realpath($fields['content-abs']) . '/';
+
+  $fields['content-content'] = 'file://' . realpath($fields['content-content']) . '/';
+  $fields['content-safelimit'] = intval($fields['content-safelimit']);
+  $fields['content-start'] = floatval($fields['content-start']);
+  $fields['content-dblast'] = intval($fields['content-dblast']);
+  $fields['content-dbit'] = intval($fields['content-dbit']);
+  
+
+  
+  // content-identy, content-manifest, content-bmitmp, content-backups, content-configdir
+  if (preg_match('/BMI\-\d{8}/', $fields['content-identy']) === false || strlen($fields['content-identy']) != 12) bmiQuickEnd(6);
+  if (dirname($fields['content-manifest']) != $fields['content-bmitmp']) bmiQuickEnd(7);
+  if (dirname($fields['content-backups']) != $fields['content-configdir']) bmiQuickEnd(8);
+  
+  // content-bmitmp, content-manifest, content-backups
+  $tmpF = dirname($fields['content-manifest']); $tmpS = dirname($fields['content-bmitmp']); $tmpB = dirname($fields['content-backups']);
+  if (!file_exists($tmpF . '/' . 'index.php') || !file_exists($tmpF . '/' . 'index.html')) bmiQuickEnd(9);
+  if (!file_exists($tmpS . '/' . 'index.php') || !file_exists($tmpS . '/' . 'index.html')) bmiQuickEnd(10);
+  if (!file_exists($tmpB . '/' . 'index.php') || !file_exists($tmpB . '/' . 'index.html')) bmiQuickEnd(11);
+  
+  // content-name
+  $bcknm = $fields['content-name'];
+  if (!(str_ends_with($bcknm, '.tar') || str_ends_with($bcknm, '.zip') || str_ends_with($bcknm, '.gz'))) bmiQuickEnd(12);
+  
+  // content-configdir
+  $wpcDir = dirname($fields['content-configdir']) . '/';
+  if (!file_exists($wpcDir . 'plugins') || !file_exists($wpcDir . 'themes') || !file_exists($wpcDir . 'uploads')) bmiQuickEnd(13);
+  
+  // content-dir
+  if ($fields['content-dir'] != $wpcDir . 'plugins/backup-backup/') bmiQuickEnd(14);
+
+  // content-abs
+  if ($fields['content-abs'] != dirname($wpcDir) . '/') bmiQuickEnd(15);
+  
+  // content-content
+  if (dirname($fields['content-content']) != dirname($wpcDir)) bmiQuickEnd(16);
 
   // Let other files know that it's CURL request
   define('BMI_CURL_REQUEST', true);
@@ -133,6 +192,8 @@
 
   // Start output for server
   ob_start();
+
+  echo 'passed';
 
   // Catch anything if possible
   try {
