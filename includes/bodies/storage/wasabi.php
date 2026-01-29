@@ -37,13 +37,13 @@ add_action('bmi_pro_wasabi_template', function () {
     <div class="tab2-item d-flex jst-sb ia-center<?php echo (($isEnabled == ' checked') ? ' activeList' : ''); ?>">
 
         <div class="d-flex ia-center">
-            <img src="<?php echo $this->get_asset('images', 'wasabi.svg')?>" alt="logo" class="tab2-img">
+            <img src="<?php echo esc_url( $this->get_asset('images', 'wasabi.svg') ); ?>" alt="logo" class="tab2-img">
             <span class="ml25 title_whereStored">Wasabi</span>
         </div>
 
         <div class="ia-center">
             <div class="b2 bmi-switch">
-                <input type="checkbox" class="checkbox storage-checkbox" <?php echo $isEnabled; ?>
+                <input type="checkbox" class="checkbox storage-checkbox" <?php echo esc_attr( $isEnabled ); ?>
                     data-toggle="storage-wasabi-row" id="bmi-pro-storage-wasabi-toggle">
                 <div class="bmi-knobs"><span></span></div>
                 <div class="bmi-layer_str"></div>
@@ -53,6 +53,11 @@ add_action('bmi_pro_wasabi_template', function () {
     </div>
 
     <div class="bg_grey storage_target" id="storage-wasabi-row" <?php echo (($isEnabled == ' checked') ? '' : ' style="display: none;"'); ?>>
+        <?php
+
+        if (S3::hasRequiredExtensions()) {
+          ?>
+
         <div class="container-40 lh30 pt30">
 
             <!-- Backup Directory Path -->
@@ -61,7 +66,7 @@ add_action('bmi_pro_wasabi_template', function () {
                 <div class="w100 pos-r">
                     <div class="w100 pos-r">
                         <input id="bmip-wasabi-path" class="input-ftpdrive_storage" type="text" autocomplete="off"
-                            value="<?php echo sanitize_text_field($path); ?>"
+                            value="<?php echo esc_attr( sanitize_text_field($path) ); ?>"
                             placeholder="backups/wordpress">
                     </div>
                 </div>
@@ -73,7 +78,7 @@ add_action('bmi_pro_wasabi_template', function () {
                 <div style="width: 305px;">
                     <div class="pos-r">
                         <input id="bmip-wasabi-bucket" class="input-ftpdrive_storage" type="text" autocomplete="off"
-                            value="<?php echo sanitize_text_field($bucket); ?>"
+                            value="<?php echo esc_attr( sanitize_text_field($bucket) ); ?>"
                             placeholder="my-backup-bucket" required>
                     </div>
                 </div>
@@ -85,11 +90,11 @@ add_action('bmi_pro_wasabi_template', function () {
                 <div class="w270" style="margin-top: 12px;"><span>Region:</span>
                 </div>
                 <div class="info-dropdown-container">
-                    <select id="bmip-wasabi-region" class="input-ftpdrive_storage" required data-def="<?php echo sanitize_text_field($region); ?>" data-width="255" data-classes="pt-5 pb-5" data-readonly="<?php echo ($shouldBeConnected) ? 'true' : 'false'; ?>">
+                    <select id="bmip-wasabi-region" class="input-ftpdrive_storage" required data-def="<?php echo esc_attr( sanitize_text_field($region) ); ?>" data-width="255" data-classes="pt-5 pb-5" data-readonly="<?php echo ($shouldBeConnected) ? 'true' : 'false'; ?>">
                         <?php
                         foreach ($wasabi_regions as $key => $value) {
                             $selected = ($key === $region) ? 'selected' : '';
-                            echo '<option value="' . $key . '" ' . $selected . '>' . $value . '</option>';
+                            echo '<option value="' . esc_attr( $key ) . '" ' . esc_attr( $selected ) . '>' . esc_html( $value ) . '</option>';
                         }
                         ?>
                     </select>
@@ -132,7 +137,7 @@ add_action('bmi_pro_wasabi_template', function () {
                 </div>
                 <div>
                     <div class="w100 pos-r">
-                        <a href="#" id="wasabi-connect-btn" class="btn external-storage-btn-connection"><?php _e("Connect", 'backup-backup'); ?></a>
+                        <a href="#" id="wasabi-connect-btn" class="btn external-storage-btn-connection"><?php esc_html_e("Connect", 'backup-backup'); ?></a>
                     </div>
                 </div>
             </div>
@@ -155,11 +160,38 @@ add_action('bmi_pro_wasabi_template', function () {
                 </div>
                 <div>
                     <div class="w100 pos-r">
-                        <a href="#" id="wasabi-disconnect-btn" class="btn external-storage-btn-connection"><?php _e("Disconnect", 'backup-backup'); ?></a>
+                        <a href="#" id="wasabi-disconnect-btn" class="btn external-storage-btn-connection"><?php esc_html_e("Disconnect", 'backup-backup'); ?></a>
                     </div>
                 </div>
             </div>
         </div>
+        <?php
+        } else {
+          ?>
+          <div class="container-40 lh30 pt30 pb30">
+            <div class="center">
+                <?php
+                $missing_extensions = S3::getExtensionRequirements()['errors']['missing_extensions'];
+                $count = \count($missing_extensions);
+                if ($count > 1) {
+                  ?>
+                  It seems like you don't have the following PHP extensions installed on your server: <b><?php echo esc_html( implode(', ', $missing_extensions) ); ?></b>.<br />
+                  Without these modules, it's impossible to upload backups to Wasabi.<br />
+                  If you wish to use this feature, please enable the mentioned modules.
+                  <?php
+                } elseif ($count === 1) {
+                  ?>
+                  It seems like you don't have the <b><?php echo esc_html( $missing_extensions[0] ); ?></b> extension installed on your server.<br />
+                  Without this module, it's impossible to upload backups to Wasabi.<br />
+                  If you wish to use this feature, please enable this module.
+                  <?php
+                }
+                ?>
+            </div>
+          </div>
+          <?php
+        }
+        ?>
     </div>
     <?php
 });

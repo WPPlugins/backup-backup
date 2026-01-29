@@ -9,6 +9,9 @@ use BMI\Plugin\BMI_Logger as Logger;
 use BMI\Plugin\Scanner\BMI_BackupsScanner as Backups;
 use BMI\Plugin\Backup_Migration_Plugin as BMP;
 
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+
 // Exception Class for S3 Client Errors
 class S3ClientException extends \Exception
 {
@@ -40,6 +43,10 @@ class S3Client
      */
     public function __construct($endpoint = 's3.amazonaws.com')
     {
+        if (!function_exists('curl_version')) {
+            $this->s3 = null;
+            return;
+        }
         $this->s3 = new S3(null, null, false, $endpoint);
     }
     
@@ -452,11 +459,11 @@ class BMI_External_S3 {
 
     private $s3Client;
     private $s3Provider = 'aws';
-    private const SINGLE_UPLOAD_THRESHOLD = 10485760;
-    private const CHUNK_SIZE = 10485760;
+    const SINGLE_UPLOAD_THRESHOLD = 10485760;
+    const CHUNK_SIZE = 10485760;
     private $checkConnection = false;
 
-    public const S3_PROVIDERS_REGIONS = [
+    const S3_PROVIDERS_REGIONS = [
         'aws' => [
             'us-east-1' => 'N. Virginia (us-east-1)',
             'us-east-2' => 'Ohio (us-east-2)',
@@ -504,7 +511,7 @@ class BMI_External_S3 {
             'sfo2' => 'San Francisco 2',
         ],
     ];
-    public const S3_PROVIDERS_ENDPOINTS = [
+    const S3_PROVIDERS_ENDPOINTS = [
         'aws' => 's3.amazonaws.com',
         'wasabi' => 's3.wasabisys.com',
         'digitalocean' => 'nyc3.digitaloceanspaces.com',
@@ -521,10 +528,60 @@ class BMI_External_S3 {
             $this->s3Provider = $provider;
         }
         $endpoint = self::S3_PROVIDERS_ENDPOINTS[$this->s3Provider];
+        if (!self::hasRequiredExtensions()) {
+            return;
+        }
         $this->s3Client = new S3Client($endpoint);
         $this->registerHooks();
         set_error_handler([$this, 'errorHandler'], E_USER_WARNING);
     }
+
+    /**
+     * Checks if all required PHP extensions are available
+     *
+     * @return bool True if all required extensions are available
+     */
+    public static function hasRequiredExtensions()
+    {
+        return self::getExtensionRequirements()['status'] === true;
+    }
+
+    /**
+     * Validates and returns the status of required PHP extensions
+     *
+     * @return array Status and details of missing extensions
+     */
+    public static function getExtensionRequirements()
+    {
+        $response = [
+            'status' => true,
+            'errors' => [
+                'missing_extensions' => [],
+            ]
+        ];
+
+        $requiredExtensions = [
+            // label of extension => method used to check its existence
+            'cURL' => 'curl_version',
+            'Hash' => 'hash_hmac',
+            'SimpleXML/LibXML' => 'simplexml_load_string',
+        ];
+
+        foreach ($requiredExtensions as $label => $function) {
+            if (!function_exists($function)) {
+                $response['errors']['missing_extensions'][] = $label;
+                $response['status'] = false;
+            }
+        }
+
+        if (!class_exists('DOMDocument') && !class_exists('\DOMDocument')) {
+            $response['errors']['missing_extensions'][] = 'DOM';
+            $response['status'] = false;
+        }
+
+        return $response;
+    }
+
 
     public function errorHandler($errno, $context, $errfile, $errline)
     {

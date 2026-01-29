@@ -129,6 +129,19 @@ class BMI_External_FTP
     return $ftp_conn;
   }
 
+  public function verifyConnection()
+  {
+    $conn_id = $this->ftpConnect();
+
+    $res = false;
+    if ($conn_id !== false) {
+      $res = 'connected';
+    }
+
+    return ['status' => 'success', 'result' => $res];
+
+  }
+
   /**
    * checkForBackupsToUpload - Will check for backups that requires to be in sync with cloud
    *

@@ -227,6 +227,8 @@
         BMP::res($this->verifyWasabiConnection());
       } elseif ($this->post['f'] == 'manually-enqueue-upload') {
         BMP::res($this->manuallyEnqueueUpload());
+      } elseif ($this->post['f'] == 'resync-with-ping-server') {
+        BMP::res($this->resyncWithPingServer());
       } 
       elseif (substr($this->post['f'], 0, 3) === "bb-") {
         require_once BMI_INCLUDES . '/external/backupbliss.php';
@@ -1106,40 +1108,56 @@
     /**
    * shareDomainForAutoCron - Allows our API to keep scheduled backups on time
    *
-   * @return json rtoken
+   * @return array format:{status: string, msg?: string}
+   * 
    */
-  private function shareDomainForAutoCron()
+  private function shareDomainForAutoCron($force = false)
   {
 
     $cron_shared = get_option('bmi_cron_new_domain_done', false);
-    if ($cron_shared) return 0;
-
+    if ($cron_shared && !$force) return ['status' => 'success'];
     $baseurl = home_url();
     if (substr($baseurl, 0, 4) != 'http') {
       if (is_ssl()) $baseurl = 'https://' . home_url();
       else $baseurl = 'http://' . home_url();
     }
 
-    $url = 'https://authentication.backupbliss.com/v1/crons/connect';
+    $sk = get_option('bmi_sk_keepalive');
+    if (empty($sk)) {
+        $sk = wp_generate_password(32, false);
+        update_option('bmi_sk_keepalive', $sk);
+    }
+
+    $url = 'https://authentication.backupbliss.com/v2/crons/connect';
     $response = wp_remote_post($url, array(
       'method' => 'POST',
       'timeout' => 15,
       'redirection' => 2,
       'httpversion' => '1.0',
       'blocking' => true,
-      'body' => array('site' => $baseurl)
+      'body' => array('site' => $baseurl, 'sk' => $sk)
     ));
 
     if (!is_wp_error($response)) {
       $response = json_decode($response['body'], true);
       if (isset($response['status']) && $response['status'] === 'success') {
         update_option('bmi_cron_new_domain_done', true);
+        return ['status' => 'success'];
+      } elseif (isset($response['status']) && $response['status'] === 'error' && $response['message']=== 'Handshake failed - Invalid SK or Site unreachable') {
+        Logger::error('Site is locally hosted or could not be reached by Backup & Migration API for cron verification. Cron jobs might not work as expected.');
+        update_option('bmi_cron_new_domain_done', true);
+        return ['status' => 'error', 'msg' => 'Site is locally hosted or could not be reached by Backup & Migration API for cron verification. Cron jobs might not work as expected.'];
+      } else {
+        Logger::error('Unknown error occurred during cron domain sharing.');
+        $responseMsg = isset($response['message']) ? $response['message'] : 'Unknown error occurred during cron domain sharing.';
+        Logger::error('Response message: ' . $responseMsg);
+        return ['status' => 'error', 'msg' => $responseMsg];
       }
-
-      return 0;
     }
-
-    return 0;
+    Logger::error('Unknown error occurred during cron domain sharing.');
+    $responseMsg = wp_remote_retrieve_response_message($response) ? wp_remote_retrieve_response_message($response) : 'Unknown error occurred during cron domain sharing.';
+    Logger::error('Response message: ' . $responseMsg);
+    return ['status' => 'error', 'msg' => $responseMsg];
   }
 
   /**
@@ -2003,10 +2021,8 @@
       global $wpdb;
       $prefix = $wpdb->prefix;
 
-      $sql = "SELECT SUM(DATA_LENGTH + INDEX_LENGTH) AS `bytes` FROM information_schema.TABLES WHERE TABLE_SCHEMA = %s;";
-      $sql = $wpdb->prepare($sql, array(DB_NAME));
+      $result = $wpdb->get_results($wpdb->prepare("SELECT SUM(DATA_LENGTH + INDEX_LENGTH) AS `bytes` FROM information_schema.TABLES WHERE TABLE_SCHEMA = %s;", DB_NAME));
 
-      $result = $wpdb->get_results($sql);
       return intval($result[0]->bytes);
 
     }
@@ -2877,7 +2893,7 @@
 
       $GLOBALS['bmi_error_handled'] = true;
 
-      $this->actionsAfterProcess(true);
+      $this->actionsAfterProcess(true, 'backup', $cron);
       return ['status' => 'success', 'filename' => $name, 'root' => plugin_dir_url(BMI_ROOT_FILE)];
 
     }
@@ -3657,7 +3673,7 @@
       $errors = 0;
       $created = false;
 
-      if (!preg_match("/^[a-zA-Z0-9\_\-\/\.]+$/", $dir_path)) {
+      if (!preg_match("/^[a-zA-Z0-9\_\ \-\/\.]+$/", $dir_path)) {
        return ['status' => 'msg', 'why' => __('Entered directory/path name does not match allowed characters (Local Storage).', 'backup-backup'), 'level' => 'warning'];
       }
 
@@ -3924,6 +3940,7 @@
 
       $uninstall_config = $this->post['uninstall_config'] === 'true' ? true : false; // OTHER:UNINSTALL:CONFIGS
       $uninstall_backups = $this->post['uninstall_backups'] === 'true' ? true : false; // OTHER:UNINSTALL:BACKUPS
+      $use_new_search_replace_engine = $this->post['use_new_search_replace_engine'] === 'true' ? true : false; // OTHER::NEW_SEARCH_REPLACE_ENGINE
 
       if ($experiment_timeout_hard === true) {
         $experiment_timeout = false;
@@ -4062,6 +4079,10 @@
       }
       if (!Dashboard\bmi_set_config('OTHER:RESTORE:BEFORE:CLEANUP', $no_assets_b4_restore)) {
         Logger::error('Backup Other Restore Before Cleanup Error');
+        $error++;
+      }
+      if (!Dashboard\bmi_set_config('OTHER::NEW_SEARCH_REPLACE_ENGINE', $use_new_search_replace_engine)) {
+        Logger::error('Backup Other DB Search Replace New Engine Error');
         $error++;
       }
 
@@ -4561,6 +4582,7 @@
           '***ABSPATH***/.htaccess.cpmh3129', // Binary broken file of wpforms
           '***ABSPATH***/logs/traffic.html/.md5sums', // Binary broken file of wpforms
           '***ABSPATH***/wp-config.php', // Exclude wp-config.php permanently
+          '***ABSPATH***/wp-content/mu-plugins/bmi-autologin.php',
           '***ABSPATH***/wp-content/backup-migration-config.php' // Exclude BMI CONFIG hardly
         ];
       } else {
@@ -5283,7 +5305,7 @@
       }
 
       $latestBackupLogs = preg_replace('/\:\ ((.*)\.zip)/', ': *****.zip', $latestBackupLogs);
-      $latestRestorationLogs = preg_replace('/backup\-id\=(.*)\.zip/', 'backup-id=[***redacted***].zip', $latestRestorationLogs);
+      $latestRestorationLogs = preg_replace('/bmi\-id\=(.*)\.zip/', 'bmi-id=[***redacted***].zip', $latestRestorationLogs);
       $latestStagingLogs = preg_replace('/\:\ ((.*)\.zip)/', ': *****.zip', $latestStagingLogs);
 
       $currentPluginConfig = json_decode($currentPluginConfig);
@@ -5380,7 +5402,7 @@
 
     }
 
-    public function actionsAfterProcess($success = false, $triggeredBy = 'backup') {
+    public function actionsAfterProcess($success = false, $triggeredBy = 'backup', $isCron = false) {
 
       $afterMigrationLock = BMI_TMP . DIRECTORY_SEPARATOR . '.migrationFinished';
       if ($success) {
@@ -5395,6 +5417,8 @@
 
       }
 
+      if ($triggeredBy === 'backup' && $isCron) BMP::handle_after_cron();
+
       if (file_exists(BMI_TMP . DIRECTORY_SEPARATOR . 'restore_parts.json')) @unlink(BMI_TMP . DIRECTORY_SEPARATOR . 'restore_parts.json');
 
       
@@ -5402,7 +5426,6 @@
         do_action('bmi_premium_after_process', $success, $triggeredBy, defined('BACKUP_TRIGGERED_BY_URL') && BACKUP_TRIGGERED_BY_URL === true);
       }
 
-      BMP::handle_after_cron();
 
       return null;
 
@@ -5982,6 +6005,15 @@
     update_option('bmi_uploaded_backups_status', $uploadedBackupStatus);
 
     return ['status' => 'success', 'msg' => __('Backup will be enqueued for upload shortly.', 'backup-backup'), 'data' => ['type' => $type]];
+  }
+
+  /**
+   *
+   * @return mixed Response data from the ping server synchronization.
+   */
+  public function resyncWithPingServer() {
+    $response = $this->shareDomainForAutoCron(true);
+    return $response;
   }
 
   }

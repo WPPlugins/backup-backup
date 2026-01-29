@@ -24,7 +24,7 @@ add_action( 'bmi_pro_ftp_template', function () {
 	$shouldBeConnected = true;
 
 	try {
-        if ($host === false || $username === false || $password === false ){
+        if ($host === false || $username === false || $password === false || !function_exists('ftp_connect')){
             throw new Exception( 'Unable to log in' );
         }
 
@@ -88,12 +88,12 @@ add_action( 'bmi_pro_ftp_template', function () {
 </g>
 </svg>
             <span class="ml25 d-flex ia-center">
-            <span class="title_whereStored"><?php _e( "FTP", 'backup-backup' ); ?></span>
+            <span class="title_whereStored"><?php esc_html_e( "FTP", 'backup-backup' ); ?></span>
           </span>
         </div>
 
         <div class="ia-center">
-            <div class="b2 bmi-switch"><input type="checkbox" class="checkbox storage-checkbox"<?php echo $isEnabled; ?>
+            <div class="b2 bmi-switch"><input type="checkbox" class="checkbox storage-checkbox"<?php echo esc_attr( $isEnabled ); ?>
                                               data-toggle="storage-ftp-row" id="bmi-pro-storage-ftp-toggle">
                 <div class="bmi-knobs"><span></span></div>
                 <div class="bmi-layer_str"></div>
@@ -120,7 +120,7 @@ add_action( 'bmi_pro_ftp_template', function () {
                     <div class="w100">
                         <div class="w100 pos-r">
                             <input id="bmip-ftp-backup-dir" class="input-ftpdrive_storage" type="text" autocomplete="off"
-                                   value="<?php echo sanitize_text_field(get_option('bmi_pro_ftp_backup_dir')); ?>"
+                                   value="<?php echo esc_attr( sanitize_text_field(get_option('bmi_pro_ftp_backup_dir')) ); ?>"
                                    placeholder="Directory_Name_Of_My_Backups_In_FTP" 
                                    <?php echo( ( $shouldBeConnected ) ? 'disabled' : '' ); ?>>
                         </div>
@@ -133,7 +133,7 @@ add_action( 'bmi_pro_ftp_template', function () {
                     <div>
                         <div class="w100 pos-r">
                             <input id="bmip-ftp-host-ip" class="input-ftpdrive_storage" type="text" autocomplete="off"
-                                   value="<?php echo sanitize_text_field(get_option('bmi_pro_ftp_host')); ?>"
+                                   value="<?php echo esc_attr( sanitize_text_field(get_option('bmi_pro_ftp_host')) ); ?>"
                                    placeholder="192.168.100.100" required
                                 <?php echo( ( $shouldBeConnected ) ? 'disabled' : '' ); ?>>
                             <span style="color: red" id="host-required-error" hidden="hidden">Please enter the Host IP.</span>
@@ -151,7 +151,7 @@ add_action( 'bmi_pro_ftp_template', function () {
                     <div>
                         <div class="w100 pos-r">
                             <input id="bmip-ftp-host-port" class="input-ftpdrive_storage" type="text" autocomplete="off"
-                                   value="<?php echo sanitize_text_field(get_option('bmi_pro_ftp_port', "21")); ?>"
+                                   value="<?php echo esc_attr( sanitize_text_field(get_option('bmi_pro_ftp_port', "21")) ); ?>"
                                    placeholder="21" required
                                    <?php echo( ( $shouldBeConnected ) ? 'disabled' : '' ); ?>>
                             <span style="color: red" id="host-port-required-error" hidden="hidden">Please enter the Host Port.</span>
@@ -169,7 +169,7 @@ add_action( 'bmi_pro_ftp_template', function () {
                     <div>
                         <div class="w100 pos-r">
                             <input id="bmip-ftp-user-name" class="input-ftpdrive_storage" type="text" autocomplete="off"
-                                   value="<?php echo $username; ?>"
+                                   value="<?php echo esc_attr( $username ); ?>"
                                    placeholder="User Name" required
                                    <?php echo( ( $shouldBeConnected ) ? 'disabled' : '' ); ?>>
                             <span style="color: red" id="username-required-error" hidden="hidden">Username is required.</span>
@@ -210,7 +210,7 @@ add_action( 'bmi_pro_ftp_template', function () {
                     <div>
                         <div class="w100 pos-r">
                             <a href="#" id="ftp-connect-btn"
-                               class="btn external-storage-btn-connection"><?php _e( "Connect", 'backup-backup' ); ?></a>
+                               class="btn external-storage-btn-connection"><?php esc_html_e( "Connect", 'backup-backup' ); ?></a>
                         </div>
                     </div>
                 </div>
@@ -231,7 +231,7 @@ add_action( 'bmi_pro_ftp_template', function () {
                     <div>
                         <div class="w100 pos-r">
                             <a href="#" id="ftp-disconnect-btn"
-                               class="btn"><?php _e( "Disconnect", 'backup-backup' ); ?></a>
+                               class="btn"><?php esc_html_e( "Disconnect", 'backup-backup' ); ?></a>
                         </div>
                     </div>
                 </div>
@@ -250,6 +250,8 @@ add_action( 'bmi_pro_ftp_template', function () {
 		}
 		?>
     </div>
+    <?php if ( function_exists( 'curl_version' ) && function_exists( 'curl_exec' ) && function_exists( 'curl_init' ) && $vA && $vB ) {
+    ?>
     <script>
         document.getElementById('ftp-connect-btn').addEventListener('click', function (e) {
             var host = document.getElementById('bmip-ftp-host-ip').value;
@@ -288,6 +290,8 @@ add_action( 'bmi_pro_ftp_template', function () {
             toggleErrorDisplay(passwordError, !validatePassword(password));
         });
     </script>
+    <?php
+    } ?>
   <?php
 
 } );

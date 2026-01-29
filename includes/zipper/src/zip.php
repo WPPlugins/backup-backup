@@ -1,5 +1,6 @@
 <?php
 
+
 namespace BMI\Plugin\Zipper;
 
 use BMI\Plugin\Backup_Migration_Plugin as BMP;
@@ -9,6 +10,8 @@ use BMI\Plugin\Database\BMI_Database as Database;
 use BMI\Plugin\Database\BMI_Database_Exporter as BetterDatabaseExport;
 use BMI\Plugin\Progress\BMI_ZipProgress as Progress;
 use BMI\Plugin\Heart\BMI_Backup_Heart as Bypasser;
+
+if ( ! defined( 'ABSPATH' ) ) exit;
 
 class Zip {
   protected $lib;

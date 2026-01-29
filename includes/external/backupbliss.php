@@ -291,6 +291,26 @@ class BMI_External_BackupBliss
     return !get_transient("bmip_backupbliss_hide_failure_notice", false);
   }
 
+  public function hasRequiredSpaceBeenFreed()
+  {
+    $required_space_file = get_option("bmip_backupbliss_required_space", false);
+    if ($required_space_file === false || !file_exists($required_space_file)) {
+      return true;
+    }
+    
+    $required_space = @filesize($required_space_file);
+
+    if ($required_space === false) {
+      return false;
+    }
+
+    $storage_info = $this->getStorageInfo();
+    if (is_array($storage_info) && isset($storage_info["remaining_space"]) && $storage_info["remaining_space"] > $required_space) {
+      return true;
+    }
+    return false;
+  }
+
   public function removeNotice($type)
   {
     // if (BMI_DEBUG) {
@@ -585,6 +605,12 @@ class BMI_External_BackupBliss
     }
 
     return false;
+  }
+
+  public function verifyConnection()
+  {
+    $res = $this->getSecret() ? 'connected' : 'disconnected';
+    return [ 'status' => 'success', 'result' => $res ];
   }
 
   private function downloadFile($file_details, $start_byte = 0, $end_byte = null)

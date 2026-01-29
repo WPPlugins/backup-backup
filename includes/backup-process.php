@@ -111,7 +111,7 @@
       if ($curl) {
         // Here we could use nonces, but well, WordPress can't handle nonces in such scenario due to the way its generated
         // We still use "nonce" here to bypass some security plugins as they may block the URL if the nonce string does not exist in such URL
-        $this->url = get_home_url(null, sprintf('/?backup-migration=CURL_BACKUP&backup-id=%s&_wpnonce=%s&t=%s&sk=%s', $this->identy, 'Wn19dnWuq', time(), Dashboard\bmi_get_config('REQUEST:SECRET')));
+        $this->url = get_home_url(null, sprintf('/?backup-migration=CURL_BACKUP&bmi-id=%s&_wpnonce=%s&t=%s&sk=%s', $this->identy, 'Wn19dnWuq', time(), Dashboard\bmi_get_config('REQUEST:SECRET')));
       } else {
         $this->url = null;
       }

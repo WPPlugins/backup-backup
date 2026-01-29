@@ -149,80 +149,15 @@ class BMI_Ajax_Offline
    */
   public function getGDriveConnectionStatus()
   {
+    require_once BMI_INCLUDES . '/external/google-drive.php';
 
-    $status = $this->verifyGDriveConnection();
+    $gdrive = new GDrive();
+    $status = $gdrive->verifyConnection();
     if (isset($status['result']) && $status['result'] == 'connected') {
       $this->gdriveStatus = true;
       return true;
     } else {
       return false;
-    }
-  }
-
-  /**
-   * verifyGDriveConnection - Checks if the GDrive is still granted and tokens are not expired
-   *
-   * @return json rtoken
-   */
-  private function verifyGDriveConnection($forceGetNewAccessToken = false)
-  {
-
-    $baseurl = home_url();
-    if (substr($baseurl, 0, 4) != 'http') {
-      if (is_ssl()) $baseurl = 'https://' . home_url();
-      else $baseurl = 'http://' . home_url();
-    }
-
-    $client_token = get_option('bmi_pro_gd_client_id', '');
-    $site_token = get_option('bmi_pro_gd_token', '');
-
-    if (strlen($site_token) < 60 || strlen($client_token) < 60) {
-      return ['status' => 'success', 'result' => 'disconnected'];
-    }
-
-    $url = 'https://authentication.backupbliss.com/v1/gdrive/verify';
-    $response = wp_remote_post($url, array(
-      'method' => 'POST',
-      'timeout' => 15,
-      'redirection' => 2,
-      'httpversion' => '1.0',
-      'blocking' => true,
-      'body' => array(
-        'client_id' => get_option('bmi_pro_gd_client_id', ''),
-        'site_token' => get_option('bmi_pro_gd_token', ''),
-        'force_refresh' => $forceGetNewAccessToken || ( get_transient('bmi_pro_access_token') && get_transient('bmip_gd_issue') === 'auth_error'),
-        'redirect_uri' => $baseurl
-      )
-    ));
-
-    $res = 'disconnected';
-    if (is_wp_error($response)) {
-      $error_message = $response->get_error_message();
-      Logger::error('[BMI PRO] Something went wrong during GDrive connection verification:' . $error_message);
-      return ['status' => 'error', 'result' => 'disconnected'];
-    } else {
-      $result = json_decode($response['body']);
-      if (isset($result->status)) {
-        if (isset($result->expiration) && isset($result->access_token)) {
-          $expiresInSeconds = intval($result->expiration) - intval(microtime(true));
-          $accessToken = $result->access_token;
-          set_transient('bmi_pro_access_token', $accessToken, $expiresInSeconds);
-        }
-
-        if ($result->status == 'disconnected') {
-          $res = 'disconnected';
-          if (get_transient('bmip_gd_issue') === 'auth_error' && get_transient('bmi_pro_access_token')) {
-            set_transient('bmip_gd_issue', 'auth_error_disconnected');
-            delete_transient('bmi_pro_access_token');
-          }
-        }
-        if ($result->status == 'connected'){
-          $res = 'connected';
-          if (in_array(get_transient('bmip_gd_issue'), ['auth_error', 'auth_error_disconnected'])) delete_transient('bmip_gd_issue');
-        }
-        if ($result->status == 'error') $res = 'disconnected';
-      }
-      return ['status' => 'success', 'result' => $res];
     }
   }
 
@@ -241,8 +176,11 @@ class BMI_Ajax_Offline
 
   public function getFtpConnectionStatus()
   {
+    require_once BMI_INCLUDES . '/external/ftp.php';
 
-    $status = $this->verifyFtpConnection();
+
+    $ftp = new FTP();
+    $status = $ftp->verifyConnection();
     if (isset($status['result']) && $status['result'] == 'connected') {
       $this->ftpStatus = true;
       return true;
@@ -251,29 +189,12 @@ class BMI_Ajax_Offline
     }
   }
 
-  private function verifyFtpConnection()
-  {
-    require_once BMI_INCLUDES . '/external/ftp.php';
-
-    $ftp = new FTP();
-    $conn_id = $ftp->ftpConnect();
-
-    $res = false;
-    if ($conn_id !== false) {
-      $res = 'connected';
-    }
-
-    return ['status' => 'success', 'result' => $res];
-  }
 
   public function getBackupBlissConnectionStatus()
   {
-
-    $res = $this->backupbliss->getSecret();
-    return $res !== false;
-
+    $status = $this->backupbliss->verifyConnection();
+    return isset($status['result']) && $status['result'] == 'connected';
   }
-
   public function checkForBackupsToUpload() {
     $toBeUploaded = $this->fetchToBeUploaded();
 

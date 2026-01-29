@@ -84,6 +84,19 @@
       file_put_contents($md5_file_summary_path, $cacheMd5String);  
     }
 
+    /**
+     * Get Manifest from Zip
+     * @return array|false Array format:
+     * 0 => Backup Name with Zip Name (string)
+     * 1 => Backup Date date in string format (Y-m-d H:i:s)
+     * 2 => Number of Files (int)
+     * 3 => Backup created date in string format (Y-m-d H:i:s)
+     * 4 => Zip Size (int)
+     * 5 => Lock Status (string) 'locked' | 'unlocked'
+     * 6 => Cron Backup (bool)
+     * 7 => MD5 Hash (string)
+     * 8 => Domain (string)
+     */
     public function getManifestFromZip($zip_path, &$zipper) {
 
       if (!file_exists($zip_path)) return false;
@@ -215,8 +228,9 @@
         // $filestart = time();
         
         $backup = $backups[$i];
-        if (!file_exists($backup['path'])) continue;
         $path = $backup['path'] . '/' . $backup['filename'];
+        if ( file_exists( BMI_BACKUPS . '/.running' ) && !empty( glob( $path . '.?*' ) ) ) continue;
+        if (!file_exists($backup['path'])) continue;
         
         $manifest = $this->getManifestFromZip($path, $zipper);
         if ($manifest) {

@@ -27,13 +27,13 @@
       <!-- External: Drop Box -->
       <div class="tab2-item d-flex jst-sb ia-center<?php echo (($isEnabled == ' checked') ? ' activeList' : ''); ?>">
         <div class="d-flex ia-center">
-          <img src="<?php echo $this->get_asset('images', 'dropbox.svg') ?>" alt="logo" class="tab2-img">
+          <img src="<?php echo esc_url( $this->get_asset('images', 'dropbox.svg') ); ?>" alt="logo" class="tab2-img">
           <span class="ml25 d-flex ia-center">
-            <span class="title_whereStored"><?php _e("Dropbox", 'backup-backup'); ?></span>
+            <span class="title_whereStored"><?php esc_html_e("Dropbox", 'backup-backup'); ?></span>
           </span>
         </div>
         <div class="ia-center">
-          <div class="b2 bmi-switch"><input type="checkbox" class="checkbox storage-checkbox"<?php echo $isEnabled; ?> data-toggle="storage-dropbox-row" id="bmi-pro-storage-dropbox-toggle">
+          <div class="b2 bmi-switch"><input type="checkbox" class="checkbox storage-checkbox"<?php echo esc_attr( $isEnabled ); ?> data-toggle="storage-dropbox-row" id="bmi-pro-storage-dropbox-toggle">
             <div class="bmi-knobs"><span></span></div>
             <div class="bmi-layer_str"></div>
           </div>
@@ -53,17 +53,17 @@
                 <div class="w270" style="margin-top: 11px;"><span id="dropbox-not-authed-content-box">Current status:&nbsp;<b>Inactive</b></span></div>
       				<div>
       					<div class="w100 pos-r">
-                            <a href="#" id="dropbox-connect-btn" class="btn"><?php _e("Connect", 'backup-backup'); ?></a>
+                            <a href="#" id="dropbox-connect-btn" class="btn"><?php esc_html_e("Connect", 'backup-backup'); ?></a>
       					</div>
       				</div>
       			</div>
             <div class="d-flex">
               <blockquote class="bmi-dropbox-info">
-                <?php echo sprintf(
+                <?php echo wp_kses_post( sprintf(
                   __('The plugin only requests the permissions it needs to function and can view or edit only the files it creates within the app folder—nothing else. If you’re concerned, you can set up a new, empty Dropbox account %shere%s and provide access to that.', 'backup-backup'),
                   '<a href="https://www.dropbox.com/register" target="_blank">',
                   '</a>'
-                ); ?>
+                ) ); ?>
 
               </blockquote>
             </div>
@@ -74,7 +74,7 @@
       				<div class="w270" style="margin-top: 11px;"><span id="dropbox-authed-content-box">Current status:&nbsp;<b>Active</b></span></div>
       				<div>
       					<div class="w100 pos-r">
-                  <a href="#" id="dropbox-disconnect-btn" class="btn"><?php _e("Disconnect", 'backup-backup'); ?></a>
+                  <a href="#" id="dropbox-disconnect-btn" class="btn"><?php esc_html_e("Disconnect", 'backup-backup'); ?></a>
       					</div>
       				</div>
       			</div>

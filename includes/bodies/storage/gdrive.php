@@ -27,13 +27,13 @@
       <!-- External: Google drive -->
       <div class="tab2-item d-flex jst-sb ia-center<?php echo (($isEnabled == ' checked') ? ' activeList' : ''); ?>">
         <div class="d-flex ia-center">
-          <img src="<?php echo $this->get_asset('images', 'google-drive.svg') ?>" alt="logo" class="tab2-img">
+          <img src="<?php echo esc_url( $this->get_asset('images', 'google-drive.svg') ); ?>" alt="logo" class="tab2-img">
           <span class="ml25 d-flex ia-center">
-            <span class="title_whereStored"><?php _e("Google Drive", 'backup-backup'); ?></span>
+            <span class="title_whereStored"><?php esc_html_e("Google Drive", 'backup-backup'); ?></span>
           </span>
         </div>
         <div class="ia-center">
-          <div class="b2 bmi-switch"><input type="checkbox" class="checkbox storage-checkbox"<?php echo $isEnabled; ?> data-toggle="storage-gdrive-row" id="bmi-pro-storage-gdrive-toggle">
+          <div class="b2 bmi-switch"><input type="checkbox" class="checkbox storage-checkbox"<?php echo esc_attr( $isEnabled ); ?> data-toggle="storage-gdrive-row" id="bmi-pro-storage-gdrive-toggle">
             <div class="bmi-knobs"><span></span></div>
             <div class="bmi-layer_str"></div>
           </div>
@@ -53,13 +53,13 @@
       				<div class="w270" style="margin-top: 23px;"><span>Backup directory path:</span></div>
       				<div>
       					<div class="w100 pos-r">
-                  <input id="bmip-googledrive-path" class="input-googledrive_storage" type="text" value="<?php echo sanitize_text_field(Dashboard\bmi_get_config('STORAGE::EXTERNAL::GDRIVE::DIRNAME')); ?>" placeholder="Directory_Name_Of_My_Backups_In_GDrive" autocomplete="off">
+                  <input id="bmip-googledrive-path" class="input-googledrive_storage" type="text" value="<?php echo esc_attr( sanitize_text_field(Dashboard\bmi_get_config('STORAGE::EXTERNAL::GDRIVE::DIRNAME')) ); ?>" placeholder="Directory_Name_Of_My_Backups_In_GDrive" autocomplete="off">
       					</div>
       					<div class="mt10">
                   <span>
-      						  <?php _e('You can set individual directory name for this website. Allowed characters: 0-9, A-z, _, -', 'backup-backup'); ?><br />
-      						  <?php _e('If you have any existing backups, will not be moved automatically, they will require you to move them manually or upload once again.', 'backup-backup'); ?><br />
-                    <?php _e('You have to allow our plugin to create the directory, otherwise our plugin cannot access files within that directory.', 'backup-backup'); ?>
+      						  <?php esc_html_e('You can set individual directory name for this website. Allowed characters: 0-9, A-z, _, -', 'backup-backup'); ?><br />
+      						  <?php esc_html_e('If you have any existing backups, will not be moved automatically, they will require you to move them manually or upload once again.', 'backup-backup'); ?><br />
+                    <?php esc_html_e('You have to allow our plugin to create the directory, otherwise our plugin cannot access files within that directory.', 'backup-backup'); ?>
                   </span>
                 </div>
       				</div>
@@ -71,7 +71,7 @@
                 <div class="w270" style="margin-top: 11px;"><span id="gdrive-not-authed-content-box">Current status:&nbsp;<b>Inactive</b></span></div>
       				<div>
       					<div class="w100 pos-r">
-                            <a href="#" id="gdrive-connect-btn" class="btn"><?php _e("Connect", 'backup-backup'); ?></a>
+                            <a href="#" id="gdrive-connect-btn" class="btn"><?php esc_html_e("Connect", 'backup-backup'); ?></a>
       					</div>
       				</div>
       			</div>
@@ -87,7 +87,7 @@
       				<div class="w270" style="margin-top: 11px;"><span id="gdrive-authed-content-box">Current status:&nbsp;<b>Active</b></span></div>
       				<div>
       					<div class="w100 pos-r">
-                  <a href="#" id="gdrive-disconnect-btn" class="btn"><?php _e("Disconnect", 'backup-backup'); ?></a>
+                  <a href="#" id="gdrive-disconnect-btn" class="btn"><?php esc_html_e("Disconnect", 'backup-backup'); ?></a>
       					</div>
       				</div>
       			</div>
