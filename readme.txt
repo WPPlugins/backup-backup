@@ -2,8 +2,8 @@
 Contributors: Migrate
 Tags: Migration, Backup, Staging, Migrate, Backups
 Requires at least: 4.6
-Tested up to: 6.9
-Stable tag: 2.1.0
+Tested up to: 6.9.1
+Stable tag: 2.1.1
 License: GPLv3
 Requires PHP: 5.6
 
@@ -177,6 +177,12 @@ Vietnamese: [Tạo sao lưu, khôi phục các bản sao lưu và di chuyển c�
 5. The plugin should be shown below the settings menu.
 
 == Changelog ==
+= 2.1.1 =
+
+* Tested with WordPress 6.9.1
+* [ENHANCEMENT] Optimized restore log retrieval to reduce unnecessary HTTP requests and improve performance.
+* [STYLE] Improved modal UI with refined button and container padding, font sizes, and color adjustments for better visual consistency.
+
 = 2.1.0 =
 
 * Tested with WordPress 6.9
@@ -230,9 +236,6 @@ Vietnamese: [Tạo sao lưu, khôi phục các bản sao lưu và di chuyển c�
 * [FEATURE] Added dynamic adjustment of storage icons and layout for better visual consistency.  
 * [FEATURE] Enabled file path filtering in backup settings.  
 * [FEATURE] Added whitelist configuration for the Security Ninja plugin.  
-* [FEATURE] Added browse-details-wrapper class for improved layout in backup details.  
-* [FEATURE] Added review link opening in new tab on button click for better UX.  
-* [FEATURE] Hide review prompt once user has interacted with it.  
 * [... and more ...]
 
 = previous =
@@ -240,46 +243,9 @@ Old changelog has been removed due to WordPress limitation of 5000 characters.
 
 == Upgrade Notice ==
 
-= 2.1.0 =
-What's new in 2.1.0?
+= 2.1.1 =
+What's new in 2.1.1?
 
-* Tested with WordPress 6.9
-* [FEATURE] Introduced restoration of local plugin configuration after migration to preserve site-specific settings.  
-* [FEATURE] Added resync functionality with ping server for improved offline and recovery scenarios.  
-* [FEATURE] Implemented authentication handshake for offline M2M connections.  
-* [FEATURE] Added extension and environment checks for S3, Wasabi, FTP, and cURL based storage integrations.  
-* [FEATURE] Added space requirement checks before showing upload issue notices.  
-* [FEATURE] Implemented wake lock request and release functionality to prevent interruptions during long operations.  
-* [FEATURE] Implemented backup search functionality with input handling.  
-* [FEATURE] Added plugin auto-update notice and update check functionality.  
-* [FEATURE] Added restore log filling logic to improve restore feedback and avoid false error responses.  
-* [FEATURE] Implemented a new database search and replace engine with progress tracking.
-* [FEATURE] Added affordable premium banner card with SVG icon.  
-* [ENHANCEMENT] Improved error handling and response validation across jQuery, AJAX, and offline endpoints.  
-* [ENHANCEMENT] Improved security by sanitizing output in templates and notices using proper WordPress escaping functions.  
-* [ENHANCEMENT] Improved database query handling and resolved PluginCheck and PHPCS security warnings.  
-* [ENHANCEMENT] Updated cron API endpoint to v2 for improved reliability.  
-* [ENHANCEMENT] Improved log message clarity and documentation for backup manifest handling.  
-* [ENHANCEMENT] Streamlined connection verification methods for Google Drive, FTP, and BackupBliss.  
-* [ENHANCEMENT] Improved backup and restore log handling using bmi-id for consistency and compatibility.  
-* [ENHANCEMENT] Improved backup locking and race condition handling to prevent overlapping operations.  
-* [ENHANCEMENT] Improved tooltip messaging and visual feedback for backup completion and storage icons.  
-* [ENHANCEMENT] Enhanced banner responsiveness and layout across different screen sizes.  
-* [FIX] Prevented direct access to PHP files by adding missing access checks.  
-* [FIX] Corrected backup deletion logic to only remove external backups created on the same site.  
-* [FIX] Fixed backup URL and migration parameters to consistently use bmi-id instead of backup-id.  
-* [FIX] Improved ZIP archive detection with fallback validation checks.  
-* [FIX] Prevented backup scans from running while a backup is already in progress.  
-* [FIX] Allowed spaces in backup directory names during validation.  
-* [FIX] Fixed FTP connection handling by checking function availability before use.  
-* [FIX] Resolved issues with backup path validation before running backup status checks.  
-* [FIX] Prevented review banners from showing on unsupported admin pages.  
-* [FIX] Improved JSON content type validation for offline verification requests.  
-* [FIX] Updated Google Drive and FTP connection handling in offline AJAX flows.  
-* [STYLE] Improved tooltip handling for disabled buttons and refined modal layouts.  
-* [STYLE] Updated banner layouts, max-width handling, and responsive behavior.  
-* [REFACTOR] Removed unnecessary SQL prepare calls and cleaned up database interaction logic.  
-* [REFACTOR] Improved restore and extract logic to use JSON-based configuration handling.  
-* [REFACTOR] Streamlined AJAX action handling to better support cron triggers.  
-* [REFACTOR] Removed unused minification and build dependencies.
-* [MISC] Various internal cleanups, security hardening, and performance improvements across the plugin.
+* Tested with WordPress 6.9.1
+* [ENHANCEMENT] Optimized restore log retrieval to reduce unnecessary HTTP requests and improve performance.
+* [STYLE] Improved modal UI with refined button and container padding, font sizes, and color adjustments for better visual consistency.
